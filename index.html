@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Le jardin d’Ellana</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#DE4A7C">
+<link rel="icon" href="images/icone-192.png">
+<link rel="apple-touch-icon" href="images/icone-180.png">
+<link rel="stylesheet" href="jeu/police.css">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#0B4A45;color:#FFF6E0;font:700 19px/1.4 'Comic Relief','Comic Sans MS',sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:520px;margin:0 auto;padding-bottom:calc(36px + env(safe-area-inset-bottom))}
+.haut{display:block;width:100%;height:auto;aspect-ratio:1118/1976;background:#F2707A}
+section{position:relative;margin:0 18px;display:none}
+section:first-of-type{margin-top:-96px}
+.android #android,.iphone #iphone,.ordi #ordi{display:block}
+.iphone section:first-of-type,.ordi section:first-of-type{margin-top:0}
+.iphone #iphone,.ordi #ordi{margin-top:-96px}
+.bouton{display:flex;align-items:center;justify-content:center;gap:14px;min-height:84px;padding:14px 22px;border-radius:42px;background:#E9457A;box-shadow:0 9px 0 #A32857,0 16px 18px rgba(0,0,0,.28);color:#FFFFFF;font-size:27px;line-height:1.15;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.bouton:active{transform:translateY(6px);box-shadow:0 3px 0 #A32857,0 6px 10px rgba(0,0,0,.3)}
+.bouton svg{flex:none;width:40px;height:40px}
+.bouton.bleu{background:#3F8BE6;box-shadow:0 9px 0 #2356A8,0 16px 18px rgba(0,0,0,.28)}
+.bouton:focus-visible,a:focus-visible{outline:4px solid #FFE07A;outline-offset:5px}
+ol{list-style:none;margin:32px 0 0;padding:0;display:grid;gap:12px}
+li{display:grid;grid-template-columns:46px 1fr;align-items:center;gap:14px;padding:12px 16px 12px 12px;border-radius:26px;background:#FFF6E0;color:#6B1440}
+li b{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#FFC23D;color:#6B1440;font-size:24px}
+li svg{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.25em}
+p{margin:26px 0 0;text-align:center}
+a.autre{display:inline-block;padding:10px 6px;color:#FFE07A}
+.qr{display:block;width:min(260px,70vw);height:auto;margin:30px auto 0;border-radius:22px;background:#FFFFFF}
+@media (min-width:600px){body{background:linear-gradient(#DE4A7C,#FF9C75 420px,#46A565 900px,#0B4A45 1250px) #0B4A45 no-repeat;background-size:100% 1250px}.haut{margin-top:28px;border-radius:40px}}
+@media (prefers-reduced-motion:no-preference){.bouton{animation:bat 1.6s ease-in-out infinite}@keyframes bat{50%{transform:scale(1.025)}}.bouton:active{animation:none}}
+</style>
+</head>
+<body class="android">
+<main>
+<img class="haut" src="images/haut.jpg" width="1118" height="1976" alt="Le jardin d’Ellana : Caracole l’escargote et sa petite maison">
+<section id="android">
+<a class="bouton" href="jardin-ellana.apk" download><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5v20M11 17l9 9 9-9M6 34h28" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Installer le jeu</a>
+<ol>
+<li><b>1</b><span>Appuie sur « Installer le jeu ».</span></li>
+<li><b>2</b><span>Quand le fichier est arrivé, appuie sur « Ouvrir ».</span></li>
+<li><b>3</b><span>Si le téléphone demande, autorise l’installation.</span></li>
+</ol>
+<p><a class="autre" href="jeu/">Jouer sans installer</a></p>
+</section>
+<section id="iphone">
+<a class="bouton bleu" href="jeu/"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 7l20 13-20 13z" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg>Ouvrir le jeu</a>
+<ol>
+<li><b>1</b><span>Appuie sur « Ouvrir le jeu ».</span></li>
+<li><b>2</b><span>Appuie sur Partager <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7.500 7L12 2.500 16.500 7M8 10H5v11h14V10h-3" fill="none" stroke="#3F8BE6" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg> (ou •••), puis « Sur l’écran d’accueil ».</span></li>
+<li><b>3</b><span>Ouvre toujours le jeu avec son icône.</span></li>
+</ol>
+</section>
+<section id="ordi">
+<a class="bouton bleu" href="jeu/"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 7l20 13-20 13z" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg>Jouer ici</a>
+<img class="qr" src="images/qr.png" width="520" height="520" alt="QR code de cette page">
+<p>Scanne ce code avec un téléphone ou une tablette.</p>
+<p><a class="autre" href="jardin-ellana.apk" download>Télécharger l’application Android</a></p>
+</section>
+</main>
+<script>
+(function(){ var u=navigator.userAgent, doigts=navigator.maxTouchPoints||0, c=/iPhone|iPad|iPod/.test(u)||/Macintosh/.test(u)&&doigts>1?'iphone':/Android/.test(u)||/Linux|CrOS/.test(u)&&doigts>0?'android':'ordi'; document.body.className=c; })();
+</script>
+</body>
+</html>

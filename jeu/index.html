@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr" data-loin>
+<head>
+<meta charset="utf-8">
+<title>Le jardin d'Ellana</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#E9457A">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ellana">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="jeu.webmanifest">
+<link rel="icon" href="../images/icone-192.png">
+<link rel="apple-touch-icon" href="../images/icone-180.png">
+<link rel="stylesheet" href="police.css">
+<style>
+:root{color-scheme:light}
+html,body{margin:0;height:100%;overflow:hidden;background:#0E4F58;overscroll-behavior:none}
+#jeu{display:block;position:fixed;top:0;left:0;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#attente{position:fixed;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;background:#E9457A;color:#FFF6E0;font:700 26px 'Comic Relief','Comic Sans MS',sans-serif;transition:opacity .4s;pointer-events:none}
+#attente i{display:block;width:180px;height:14px;margin-top:18px;border-radius:7px;background:#A32857;overflow:hidden}
+#attente b{display:block;height:100%;width:4%;border-radius:7px;background:#FFE07A;transition:width .15s}
+</style>
+</head>
+<body>
+<canvas id="jeu" role="application" aria-label="Le jardin d'Ellana, un jeu à toucher avec les doigts"></canvas>
+<div id="attente"><div>Le jardin se réveille<i><b id="jauge"></b></i></div></div>
+<script src="js/moteur.js"></script>
+<script src="js/dessin.js"></script>
+<script src="js/dessin2.js"></script>
+<script src="js/sons.js"></script>
+<script src="js/decors.js"></script>
+<script src="js/commun.js"></script>
+<script src="js/accueil.js"></script>
+<script src="js/balade.js"></script>
+<script src="js/glissade.js"></script>
+<script src="js/chemin.js"></script>
+<script src="js/grenouilles.js"></script>
+<script src="js/gouter.js"></script>
+<script src="js/dodo.js"></script>
+<script src="js/jardin.js"></script>
+<script src="js/autocollants.js"></script>
+<script src="js/minijeux.js"></script>
+<script src="js/taupes.js"></script>
+<script src="js/fleur.js"></script>
+<script src="js/obstacles.js"></script>
+<script src="js/docteur.js"></script>
+<script src="js/labyrinthe.js"></script>
+<script src="js/briques.js"></script>
+<script src="js/bulles.js"></script>
+<script src="js/distance.js"></script>
+<script src="js/reseau.js"></script>
+<script src="js/ensemble.js"></script>
+<script src="js/amies.js"></script>
+<script src="js/course.js"></script>
+<script src="js/chenilles.js"></script>
+<script src="js/confitures.js"></script>
+<script src="js/pingpong.js"></script>
+<script src="js/paires.js"></script>
+<script src="js/reflexes.js"></script>
+<script src="js/depart.js"></script>
+<script>
+// les barres du téléphone (l'heure en haut, l'adresse en bas) prennent la couleur du haut du jeu
+(function(){ var m=document.querySelector('meta[name="theme-color"]'), t=document.createElement('canvas'), x=t.getContext('2d',{willReadFrequently:true}), avant='', vu=null, n=0; if(!m||!x) return; t.width=t.height=1;
+setInterval(function(){ if(document.hidden||typeof J==='undefined'||!J.ecran||J.trans||!J.cv.width) return; if(J.ecran!==vu){ vu=J.ecran; n=0; } if(++n>2&&n%8) return;
+  try{ x.drawImage(J.cv,0,0,J.cv.width,3,0,0,1,1); var p=x.getImageData(0,0,1,1).data, c='#'+[p[0],p[1],p[2]].map(function(v){ return (v<16?'0':'')+v.toString(16); }).join(''); if(c!==avant){ avant=c; m.setAttribute('content',c); J.cv.style.backgroundColor=c; document.documentElement.style.backgroundColor=c; document.body.style.backgroundColor=c; } }catch(e){} },600); })();
+</script>
+<script>if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});</script>
+</body>
+</html>
