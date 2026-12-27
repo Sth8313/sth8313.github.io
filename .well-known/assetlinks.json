@@ -1,0 +1,14 @@
+[
+ {
+  "relation": [
+   "delegate_permission/common.handle_all_urls"
+  ],
+  "target": {
+   "namespace": "android_app",
+   "package_name": "fr.jardin.ellana",
+   "sha256_cert_fingerprints": [
+    "E2:66:FD:F8:AD:08:45:2D:FA:65:80:19:39:A4:05:63:B4:10:78:8C:FE:14:5E:D3:FD:CD:B6:AC:E2:D2:0C:CF"
+   ]
+  }
+ }
+]

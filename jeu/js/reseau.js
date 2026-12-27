@@ -1,9 +1,10 @@
 'use strict';
 /* Chacun son écran : un appareil héberge, les autres scannent un QR code et jouent dans leur navigateur (protocole : RESEAU.md).
+   Le QR code passe par la liaison chiffrée de distance.js, sur n'importe quel Wi-Fi. Sans Internet, et si un grand le veut, l'application ouvre une liaison simple, non chiffrée, sur le Wi-Fi (R.simple).
    L'hôte calcule tout. Les joueurs envoient des gestes datés et devinent aussitôt l'effet des leurs. Les écrans du salon sont dans ensemble.js. */
 (()=>{
 const Q=new URLSearchParams(location.search), PAS=1000/60, DEPART=2700, ici=()=>performance.now(), sur=fn=>{ try{ fn(); }catch(e){ console.error('réseau : '+(e.stack||e)); } };
-const LOIN=J.distance&&J.distance.chez?J.distance:null; // je joue chez une amie, dans une autre maison
+const LOIN=J.distance&&J.distance.chez?J.distance:null, AMIE=LOIN&&!LOIN.parQR()?LOIN:null; // LOIN : je joue par la liaison chiffrée ; AMIE : chez une amie de ma liste, dans une autre maison
 const R=J.reseau={ role:Q.has('salle')||LOIN?'joueur':null, loin:!!LOIN, moi:0, cle:(Q.get('salle')||'').trim().toUpperCase().slice(0,12), etat:'cherche', jeu:null, no:0, jeux:{}, places:[0,1,2,3].map(i=>({i,la:!i,id:0,jeton:'',vu:0,dort:false,muet:false})), envoye:0 }, PL=R.places;
 
 // ---------- QR code : octets, niveau M, versions 1 à 10 ----------
@@ -34,17 +35,20 @@ J.qr=(()=>{ const EXP=[],LOG=[]; for(let i=0,x=1;i<255;i++){ EXP[i]=x; LOG[x]=i;
 let W=null, essai=0, vuW=0, battu=0; const LETTRES='CDFHJKMNPRTWXY34679'; // ni O ni 0, ni I ni 1 : rien qui se confonde, et pas de voyelle
 const dit=o=>{ if(R.role==='hote'&&J.distance&&J.distance.hote(o)) return true; if(!W||W.readyState!==1) return false; if(W.objet){ W.objet(o); return true; } const t=JSON.stringify(o); R.envoye+=t.length; W.send(t); return true; }, vers=(id,d,p)=>dit(p?{t:'a',id,d,p:1}:{t:'a',id,d}), tous=R.tous=(d,p)=>vers(0,d,p); R.dit=dit;
 R.T=()=>R.role==='joueur'?ici()+R.decal:ici(); R.decal=0; R.avance=20; R.D=70; // horloge de l'hôte ; avance de mes gestes ; retard d'affichage des autres
-// ici : l'appareil peut héberger ceux de la même maison ; possible : au moins une façon de jouer chacun sur son écran
-R.court=Q.has('court'); R.ici=()=>!!window.Hote||Q.has('hote'); R.possible=()=>R.role!=='joueur'&&(R.ici()||!!J.amies&&J.amies.possible()); R.lie=()=>!!W&&W.readyState===1&&R.etat!=='perdu';
+// ici : l'appareil peut héberger ceux qui sont à côté ; local : il sait aussi le faire sans Internet ; simple : c'est ce qu'il fait en ce moment
+R.court=Q.has('court'); R.local=()=>!!window.Hote||Q.has('hote'); R.ici=()=>R.local()||!!J.amies&&J.amies.possible(); R.possible=()=>R.role!=='joueur'&&R.ici(); R.simple=Q.has('hote');
+const maison=v=>{ try{ if(window.Hote&&Hote.maison) return Hote.maison(v); }catch(_){ } return true; }; if(window.Hote&&!R.simple) maison(false); // rien n'est ouvert sur le Wi-Fi, sauf quand un grand le demande
+R.simplifie=()=>{ if(R.role!=='hote'||R.simple||!R.local()) return; R.simple=true; maison(true); joint(); }; R.lie=()=>!!W&&W.readyState===1&&R.etat!=='perdu';
 R.adresses=()=>{ if(window.Hote) try{ return JSON.parse(Hote.adresses())||[]; }catch(_){ return []; } return R.sansReseau||!Q.has('hote')?[]:[location.origin]; }; R.sansReseau=Q.has('sansreseau'); R.url=a=>a+'/?salle='+R.cle;
 let verrou=null; const ecranAllume=v=>{ R.allume=v; try{ if(window.Hote&&Hote.ecran) Hote.ecran(v); else if(navigator.wakeLock){ if(verrou&&!v){ verrou.release(); verrou=null; } else if(v&&!document.hidden) navigator.wakeLock.request('screen').then(q=>{ verrou=q; }).catch(()=>{}); } }catch(_){ } }; document.addEventListener('visibilitychange',()=>{ if(R.allume&&!document.hidden) ecranAllume(true); });
 const nouveauW=url=>{ const w=W=url?new WebSocket(url):LOIN.prise(); vuW=ici(); w.onerror=()=>{}; w.onmessage=e=>{ if(W!==w) return; vuW=ici(); let m=e.objet; if(!m) try{ m=JSON.parse(e.data); }catch(_){ return; } sur(()=>R.role==='joueur'?recuJoueur(m):recuHote(m)); }; return w; };
 
 // ---------- chez l'hôte : les places, puis les messages ----------
-R.ouvre=()=>{ if(R.role) return; R.role='hote'; R.moi=0; R.etat='la'; let c=''; try{ c=sessionStorage.getItem('ellana-salle')||''; }catch(_){ } R.cle=c||Array.from({length:4},()=>pioche(LETTRES)).join(''); try{ sessionStorage.setItem('ellana-salle',R.cle); }catch(_){ } if(R.ici()) joint(); if(J.distance) J.distance.ouvre(); ecranAllume(true); };
-R.ferme=()=>{ if(R.role!=='hote') return; tous({k:'fin'}); dit({t:'ferme'}); const w=W; W=null; essai=0; R.jeu=null; R.role=null; for(const q of PL) if(q.i){ q.id=0; q.la=false; } for(const q of PL) q.nom=''; if(w) setTimeout(()=>w.close(),400); ecranAllume(false); };
+R.ouvre=()=>{ if(R.role) return; R.role='hote'; R.moi=0; R.etat='la'; let c=''; try{ c=sessionStorage.getItem('ellana-salle')||''; }catch(_){ } R.cle=c||Array.from({length:4},()=>pioche(LETTRES)).join(''); try{ sessionStorage.setItem('ellana-salle',R.cle); }catch(_){ } if(R.simple) joint(); if(J.distance) J.distance.ouvre(); ecranAllume(true); };
+R.ferme=()=>{ if(R.role!=='hote') return; tous({k:'fin'}); dit({t:'ferme'}); const w=W; W=null; essai=0; R.jeu=null; R.role=null; for(const q of PL) if(q.i){ q.id=0; q.la=false; } for(const q of PL) q.nom=''; const s2=R.simple&&!Q.has('hote'); if(s2) R.simple=false; if(w) setTimeout(()=>{ w.close(); if(s2&&!R.simple) maison(false); },400); else if(s2) maison(false); ecranAllume(false); };
 function joint(){ essai=0; let hp=location.host; try{ if(window.Hote&&Hote.port) hp='127.0.0.1:'+Hote.port(); }catch(_){ } const w=nouveauW(`ws://${hp}/salle?role=hote`); w.onopen=()=>dit({t:'cle',cle:R.cle}); w.onclose=()=>{ if(W!==w) return; W=null; for(const q of PL) if(q.id&&q.id<10){ q.id=0; presence(q); } essai=ici()+700; }; }
-const monNom=()=>J.amies&&J.amies.moi?J.amies.moi.nom:'', noms=()=>PL.map((q,i)=>R.nom(i)), jo=()=>PL.map(q=>q.la?1:0), au=(q,d)=>{ if(q.id) vers(q.id,d); };
+const monNom=()=>!R.simple&&J.amies&&J.amies.moi?J.amies.moi.nom:'', // pas de prénom sur une liaison qui n'est pas chiffrée
+   noms=()=>PL.map((q,i)=>R.nom(i)), jo=()=>PL.map(q=>q.la?1:0), au=(q,d)=>{ if(q.id) vers(q.id,d); };
 R.nom=i=>i||R.role==='joueur'?PL[i].nom||'':monNom(); // le prénom d'une place, ou rien
 const clot=()=>{ if(R.jeu) R.jeu.clos=true; R.bilan=null; }, court=()=>R.jeu&&!R.jeu.clos?R.jeu:null; // la partie en cours ; une partie close reste seulement affichée, le temps de changer d'écran
 R.oublie=()=>{ if(R.jeu&&R.jeu.clos) R.jeu=null; };
@@ -78,7 +82,7 @@ function connecte(){ essai=0; const w=nouveauW(LOIN?'':`ws://${location.host}/sa
 function coupe(code){ if(R.etat==='double') return; if(LOIN&&R.etat==='pleine'){ essai=ici()+6000; return; } if(R.etat!=='fini') R.etat=LOIN&&{4003:R.deja?'fini':'ferme',4004:'version',4005:'internet'}[code]||(R.deja?'perdu':{4001:LOIN?'absente':'cle',4002:'pleine',4003:'ferme'}[code]||'cherche'); if(R.etat==='fini'){ clot(); if(LOIN) vuBut('joueur'); } if(LOIN&&['fini','ferme','version'].includes(R.etat)){ essai=0; return; } R.nEssai=(R.nEssai||0)+1; if(!R.depuis) R.depuis=ici(); essai=ici()+(R.nEssai>200?12000:R.etat!=='perdu'?2500:R.nEssai<3?250:1200); }
 
 // ---------- le petit métronome du réseau (tourne même quand l'image est arrêtée) ----------
-setInterval(()=>{ if(!R.role) return; const t=ici(); sur(()=>{ if(!W&&(R.role==='joueur'||R.ici())){ if(essai&&t>essai) R.role==='hote'?joint():connecte(); }
+setInterval(()=>{ if(!R.role) return; const t=ici(); sur(()=>{ if(!W&&(R.role==='joueur'||R.simple)){ if(essai&&t>essai) R.role==='hote'?joint():connecte(); }
   if(R.role==='hote'){ if(t-battu>1000){ battu=t; tous({k:'bat'}); } for(const q of PL) if(q.id){ const s=t-q.vu; if(s>9000){ dit({t:'vire',id:q.id}); q.id=0; presence(q); } else if(s>3500&&!q.muet){ q.muet=true; presence(q); } } }
   else if(W){ if(W.readyState===1&&t-battu>(R.ech&&R.ech.length<6?150:500)){ battu=t; dit({k:'pi',c:Math.round(t*10)/10,T:Math.round(R.T()*10)/10}); } if(t-vuW>(LOIN?W.readyState===1?8000:30000:W.readyState===1?3800:6000)&&!document.hidden){ const w=W; W=null; w.close(); coupe(0); } }
   if(R.etat==='la'&&W){ R.nEssai=0; R.depuis=0; }
@@ -130,8 +134,8 @@ R.rentre=()=>{ if(!J.fenetre&&!J.trans) R.demande('On rentre à la maison ?',LOI
 R.demande=(texte,oui,non)=>{ const L=J.L,F={boutons:[],fond:.55}, fin=F.retour=()=>{ J.ferme(); if(non) non(); }; F.boutons.push(new J.Bouton({x:L.cx+62,y:L.cy+44,r:42,ep:7,icone:'i_coche',zi:1.2,coul:J.C.vert,action:()=>{ J.ferme(); oui(); }}),new J.Bouton({x:L.cx-62,y:L.cy+44,r:42,ep:7,icone:'i_croix',zi:1.1,action:fin})); F.dessine=()=>carte(F,220,()=>J.txt(texte,L.cx,L.cy-58,27,J.C.prune,{max:260})); J.ouvre(F); };
 // ce que voit un joueur pendant une pause, une coupure ou une attente
 const panneau=(texte,q={})=>{ const L=J.L,t=J.t,y=L.cy, l=Math.max(230,J.largeur(texte,24)+56); if(q.voile) J.voile('#2A0A20',q.voile); J.boite(L.cx-l/2,y-104,l,196,38,'#FFF6E0',8); J.caracole(L.cx-4+(q.va?Math.sin(t*1.6)*16:0),y+26,.4,{maison:J.JOUEURS[R.moi],fumee:false,dort:q.dort,humeur:q.humeur,va:q.va?14:0,flip:q.va&&Math.cos(t*1.6)<0}); J.txt(texte,L.cx,y+62,24,J.C.prune,{max:L.w-60}); };
-R.motPerdu=()=>LOIN?`On cherche ${LOIN.nomChez()||'ton amie'}…`:R.depuis&&ici()-R.depuis>15000?'Scanne encore le code !':'On cherche la tablette…';
-R.voiles=j=>{ if(j.etat==='fini') return; const joueur=R.role==='joueur', coupe2=joueur&&R.etat!=='la'&&ici()-(R.depuis||0)>600, muet=joueur&&!coupe2&&j.T0!==null&&!j.pause&&j.recu&&ici()-j.recu>1500; if(coupe2) panneau(R.motPerdu(),{voile:.5,va:1}); else if(joueur&&j.pause) panneau('Petite pause',{voile:.42,dort:1}); else if(muet) panneau(LOIN?`On attend ${LOIN.nomChez()||'ton amie'}…`:'On attend la tablette…',{voile:.42,va:1}); else if(j.T0===null){ j.att=(j.att||0)+J.dt; if(j.att>.9) panneau('On attend les autres…',{va:1}); }
+R.motPerdu=()=>AMIE?`On cherche ${AMIE.nomChez()||'ton ami'}…`:R.depuis&&ici()-R.depuis>15000?'Scanne encore le code !':'On cherche la tablette…';
+R.voiles=j=>{ if(j.etat==='fini') return; const joueur=R.role==='joueur', coupe2=joueur&&R.etat!=='la'&&ici()-(R.depuis||0)>600, muet=joueur&&!coupe2&&j.T0!==null&&!j.pause&&j.recu&&ici()-j.recu>1500; if(coupe2) panneau(R.motPerdu(),{voile:.5,va:1}); else if(joueur&&j.pause) panneau('Petite pause',{voile:.42,dort:1}); else if(muet) panneau(AMIE?`On attend ${AMIE.nomChez()||'ton ami'}…`:'On attend la tablette…',{voile:.42,va:1}); else if(j.T0===null){ j.att=(j.att||0)+J.dt; if(j.att>.9) panneau('On attend les autres…',{va:1}); }
   if(!R.joue()&&R.etat==='la'){ const L=J.L, y=L.h-36; J.bulle('Tu joues à la prochaine !',L.cx+30,y,18); J.rond(L.cx-118,y-6,31,'#FFF6E0'); J.caracole(L.cx-121,y+15,.185,{maison:J.JOUEURS[R.moi],fumee:false,sansOmbre:true,humeur:'sourire'}); const a=(J.t*.5)%1; J.x.strokeStyle=J.JOUEURS[R.moi].c[1]; J.x.lineWidth=5; J.x.lineCap='round'; J.x.beginPath(); J.x.arc(L.cx-118,y-6,31,-Math.PI/2,-Math.PI/2+a*TAU); J.x.stroke(); } };
 
 // ---------- garder le téléphone éveillé : une minuscule vidéo muette et noire (les pages http n'ont pas mieux) ----------

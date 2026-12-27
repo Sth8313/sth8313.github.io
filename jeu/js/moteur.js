@@ -118,21 +118,24 @@ const dessineParts=()=>{ const c=J.x; for(const p of J.parts){ const u=p.t/p.vie
       else if(p.type==='coeur'){ const r=p.r; c.beginPath(); c.moveTo(0,r*.9); c.bezierCurveTo(-r*1.5,-r*.2,-r*.7,-r*1.2,0,-r*.35); c.bezierCurveTo(r*.7,-r*1.2,r*1.5,-r*.2,0,r*.9); c.fill(); }
       else if(p.type==='petale'){ c.beginPath(); c.ellipse(0,0,p.r,p.r*.55,0,0,TAU); c.fill(); } c.restore(); } } c.globalAlpha=1; };
 const majParts=dt=>{ for(let i=0;i<J.parts.length;i++){ const p=J.parts[i]; p.t+=dt; if(p.t<0) continue; p.vy+=p.g*dt; if(p.fr){ const f=Math.exp(-p.fr*dt); p.vx*=f; p.vy*=f; } p.x+=p.vx*dt; p.y+=p.vy*dt; p.rot+=p.vr*dt; if(p.t>=p.vie) J.parts.splice(i--,1); } };
-// étoile qui vole vers le compteur
-J.gagneEtoile = (x,y,n=1)=>{ const L=J.L; for(let i=0;i<n;i++){ const o={x,y,s:.5,t:0}; J.volantes.push(o); const mx=(x+L.w-60)/2+hasard(-60,60), my=y-hasard(60,140); J.anime(o,{t:1},.75,'doux',i*.09).then(()=>{ J.volantes.splice(J.volantes.indexOf(o),1); J.save.etoiles++; J.save.total++; J.soiree=(J.soiree||0)+1; J.compteurBat=1; J.son.piece(); J.sauver(); }); o.f=()=>{ const u=o.t; return [lerp(lerp(x,mx,u),lerp(mx,L.w-52,u),u), lerp(lerp(y,my,u),lerp(my,46,u),u)]; }; } };
+// étoiles gagnées : inscrites tout de suite dans la sauvegarde (quitter l'écran n'en fait perdre aucune), puis elles volent vers le compteur, qui les montre à mesure
+J.enVol=0; let finVol=0; J.credite=(n,sec=2)=>{ J.save.etoiles+=n; J.save.total+=n; J.soiree=(J.soiree||0)+n; J.enVol+=n; finVol=J.t+sec; J.sauver(); };
+J.gagneEtoile = (x,y,n=1,deja)=>{ if(!deja) J.credite(n); finVol=Math.max(finVol,J.t+1.2+n*.09); const L=J.L; for(let i=0;i<n;i++){ const o={x,y,s:.5,t:0}; J.volantes.push(o); const mx=(x+L.w-60)/2+hasard(-60,60), my=y-hasard(60,140); J.anime(o,{t:1},.75,'doux',i*.09).then(()=>{ J.volantes.splice(J.volantes.indexOf(o),1); J.enVol=Math.max(0,J.enVol-1); J.compteurBat=1; J.son.piece(); }); o.f=()=>{ const u=o.t; return [lerp(lerp(x,mx,u),lerp(mx,L.w-52,u),u), lerp(lerp(y,my,u),lerp(my,46,u),u)]; }; } };
 J.volantes=[]; J.compteurBat=0;
 
 // ---------- sauvegarde ----------
 const CLE='jardin-ellana-1';
-const NEUF=()=>({ v:1, etoiles:0, total:0, niv:{glissade:1,chemin:1,grenouilles:1,gouter:1,dodo:1,taupes:1,fleur:1,obstacles:1,reflexes:1,docteur:1,memory:1,labyrinthe:1,briques:1,bulles:1}, rec:{}, au:{}, pages:{}, etape:1, soirs:0, age:6, debut:Date.now(), amis:[], jardin:null, maison:{toit:'tuiles',coq:'rose',guir:0}, toits:['tuiles'], coqs:['rose'], musique:1, sons:1, vu:{} });
+const NEUF=()=>({ v:1, etoiles:0, total:0, niv:{glissade:1,chemin:1,grenouilles:1,gouter:1,dodo:1,taupes:1,fleur:1,obstacles:1,reflexes:1,docteur:1,memory:1,labyrinthe:1,briques:1,bulles:1}, rec:{}, au:{}, pages:{}, etape:1, soirs:0, age:6, debut:Date.now(), amis:[], jardin:null, maison:{toit:'tuiles',coq:'rose',guir:0}, toits:['tuiles'], coqs:['rose'], musique:1, sons:1, vu:{}, dif:2 });
 J.lire = ()=>{ let s=null; try{ s=JSON.parse(localStorage.getItem(CLE)||'null'); }catch(_){ } const n=NEUF(); if(s&&s.v===1){ for(const k in n) if(s[k]===undefined) s[k]=n[k]; s.niv=Object.assign(n.niv,s.niv); s.maison=Object.assign(n.maison,s.maison); J.save=s; } else J.save=n; };
 J.sauver = ()=>{ try{ localStorage.setItem(CLE,JSON.stringify(J.save)); }catch(_){ } };
 J.effacer = ()=>{ const {age,debut}=J.save||{}; J.save=NEUF(); if(age){ J.save.age=age; J.save.debut=debut; } J.sauver(); };
 // le jeu grandit avec elle : l'âge réglé par les parents, plus les années passées depuis
+// le prénom de qui joue ici : celui de sa carte, sinon Ellana
+J.prenom = ()=>(J.amies&&J.amies.moi&&J.amies.moi.nom)||J.save.prenom||'Ellana';
 J.age = ()=>Math.min(12,J.save.age+Math.max(0,Math.floor((Date.now()-J.save.debut)/31557600000)));
 
 // ---------- passage d'un écran à l'autre : une étoile qui se ferme puis s'ouvre ----------
-J.aller = async (nom,p={})=>{ if(J.trans) return; J.fenetre=null; J.carte=null; const T=J.trans={u:0,x:J.L.cx,y:J.L.cy}; J.son.passage(); await J.anime(T,{u:1},.42,'doux'); const v=J.ecran; if(v&&v.quitter) v.quitter(); J.pause=false; J.boutons=[]; J.parts=[]; J.tweens=[]; J.minuteurs=[]; J.volantes=[]; const E=J.ecrans[nom]; J.ecran=null; affine(); J.oublieFonds(E.fonds||[]);
+J.aller = async (nom,p={})=>{ if(J.trans) return; J.fenetre=null; J.carte=null; const T=J.trans={u:0,x:J.L.cx,y:J.L.cy}; J.son.passage(); await J.anime(T,{u:1},.42,'doux'); const v=J.ecran; if(v&&v.quitter) v.quitter(); J.pause=false; J.boutons=[]; J.parts=[]; J.tweens=[]; J.minuteurs=[]; J.volantes=[]; J.enVol=0; const E=J.ecrans[nom]; J.ecran=null; affine(); J.oublieFonds(E.fonds||[]);
   const noms=typeof E.sprites==='function'?E.sprites(p):E.sprites||[]; J.allege(noms); await J.charger(noms); if(E.charger) await E.charger(p); J.ecran=E; E.nom=nom; E.p=p; J.boutons=[]; E.entrer(p); T.ouvre=1; await J.anime(T,{u:0},.45,'doux'); J.trans=null; if(E.pret) E.pret(p); };
 // l'étoile se ferme, puis la page change (on part jouer chez une amie, ou on rentre)
 J.quitte = async fn=>{ if(!J.trans){ J.fenetre=null; J.carte=null; const T=J.trans={u:0,x:J.L.cx,y:J.L.cy}; J.son.passage(); await J.anime(T,{u:1},.42,'doux'); } fn(); };
@@ -151,7 +154,7 @@ J.carte=null; J.montre=C=>{ C.boutons=C.boutons||[]; C.u=0; C.dessous=J.pause; J
 J.btnPause = (x=40,y=46)=>J.bouton({x,y,r:25,icone:'i_pause',ep:5,action:J.menuPause});
 
 // compteur d'étoiles en haut à droite
-J.compteur = ()=>{ const L=J.L,n=String(J.save.etoiles),l=J.largeur(n,22)+54,x=L.w-16-l,y=28; J.compteurBat*=.88; J.boite(x,y,l,36,18,'#FFF6E0',4); J.sp('i_etoile',x+20,y+18,.5+J.compteurBat*.16); J.txt(n,x+38,y+19,22,J.C.prune,{al:'left'}); };
+J.compteur = ()=>{ if(J.enVol&&J.t>finVol) J.enVol=0; const L=J.L,n=String(J.save.etoiles-J.enVol),l=J.largeur(n,22)+54,x=L.w-16-l,y=28; J.compteurBat*=.88; J.boite(x,y,l,36,18,'#FFF6E0',4); J.sp('i_etoile',x+20,y+18,.5+J.compteurBat*.16); J.txt(n,x+38,y+19,22,J.C.prune,{al:'left'}); };
 J.dessineVolantes = ()=>{ for(const o of J.volantes){ const [x,y]=o.f(); J.sp('etoile0',x,y,.42+Math.sin(o.t*Math.PI)*.18,o.t*6); } };
 
 // ---------- boucle ----------

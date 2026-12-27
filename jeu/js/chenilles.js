@@ -4,6 +4,11 @@
    En réseau (à la fin du fichier) : le même pré pour tous, une seule grande manette en bas. */
 (()=>{
 const A=Dess,{f,g,c,e,p,s,o,rng,JC}=A,M=J.modele,DUREE=75, R=J.reseau; let G;
+// les trois difficultés. v : vitesse ; perd : anneaux perdus en se cognant ; aie, inv : durée du choc, puis de la protection ; fr : fruits en plus de un par chenille ; dur : obstacles [dessin, où (de… à… en largeur, puis en hauteur), rayon].
+// L'ordinateur : vo sa vitesse ; seul contre lui, il ralentit (len) quand il a plus de `av` anneaux d'avance et se presse (vit) quand il en a plus de `re` de retard ; il choisit un fruit toutes les `pens` secondes, se trompe de `flair` sur les distances et de `dev` sur la direction
+const NIV=[0,{v:84,perd:1,aie:.55,inv:3,fr:7,dur:[['champ_rouge',.44,.56,.44,.54,17]],vo:50,av:-3,len:.6,re:14,vit:1.1,pens:[.8,1.4],flair:[.5,2],dev:1},
+  {v:96,perd:3,aie:.55,inv:2,fr:5,dur:[['pierre',.36,.5,.6,.68,19],['champ_rouge',.52,.66,.28,.36,17]],vo:74,av:3,len:.72,re:7,vit:1.14,pens:[.35,.7],flair:[.75,1.5],dev:.5},
+  {v:116,perd:5,aie:.7,inv:1.6,fr:4,dur:[['pierre',.33,.45,.64,.72,19],['champ_rouge',.55,.67,.25,.33,17],['pierre',.62,.72,.5,.58,19],['champ_rouge',.28,.38,.4,.48,17]],vo:91,av:9,len:.9,re:4,vit:1.1,pens:[.25,.5],flair:[.85,1.25],dev:.3}];
 const NOMS=['rose','bleu','jaune','vert'];
 for(const n of NOMS){ const k=JC[n];
   for(const i of [0,1]) M(`an_${n}_${i}`,44,44,22,22,()=>c(0,0,18,i?k[1]:k[2])+c(-2.2,-2.6,14.4,i?k[0]:k[1],o(.55))+c(-6,-7,3.8,'#FFFFFF',o(.75)),1.2);
@@ -24,26 +29,26 @@ const fond=(D,w,h,z=geo(G?G.n:2))=>{ const r=rng(101),X=z.x,Y=z.y,W=z.w,H=z.h; l
 const libre=(x,y,m)=>!G.dur.some(q=>dist(x,y,q.x,q.y)<q.r+m);
 const endroit=m=>{ const z=G.z; for(let i=0;i<40;i++){ const x=hasard(z.x+34,z.x+z.w-34),y=hasard(z.y+36,z.y+z.h-34); if(libre(x,y,24)&&!G.c.some(q=>dist(x,y,q.x,q.y)<m)&&!G.fr.some(q=>dist(x,y,q.x,q.y)<46)) return [x,y]; } return [z.x+z.w/2,z.y+z.h/2]; };
 const pousse=(t,x,y)=>{ if(x===undefined) [x,y]=endroit(62); const q={t,x,y,u:0,d:hasard(0,6),id:G.num=(G.num||0)+1}; G.fr.push(q); G.neuf=1; J.anime(q,{u:1},.5,'ressort'); return q; };
-function prepare(n){ const nb=n===1?4:n, z=geo(n), k=clamp(Math.min(z.w/362,z.h/520),.86,1.4), coins=n===1?J.coins(4):J.coins(n); G={n,z,k,RA:11.6*k,RT:16.4*k,etat:'pret',t:0,fr:[],dur:[],c:[],etoile:9,bip:10};
-  G.dur=[{t:'pierre',x:z.x+z.w*hasard(.36,.5),y:z.y+z.h*hasard(.6,.68),r:19*k},{t:'champ_rouge',x:z.x+z.w*hasard(.52,.66),y:z.y+z.h*hasard(.28,.36),r:17*k}];
+function prepare(n){ const K=NIV[J.dif()], nb=n===1?4:n, z=geo(n), k=clamp(Math.min(z.w/362,z.h/520),.86,1.4), coins=n===1?J.coins(4):J.coins(n); G={n,K,z,k,RA:11.6*k,RT:16.4*k,etat:'pret',t:0,fr:[],dur:[],c:[],etoile:9,bip:10};
+  G.dur=K.dur.map(([t,a,b,c2,d,r])=>({t,x:z.x+z.w*hasard(a,b),y:z.y+z.h*hasard(c2,d),r:r*k}));
   for(let i=0;i<nb;i++){ const [a,b]=coins[i], x=z.x+z.w*(a?.82:.18), y=z.y+z.h*(b?.86:.14), an=a?(b?-Math.PI/2:Math.PI):(b?0:Math.PI/2), q={i,x,y,a:an,but:an,tr:[],n:5,plus:0,tp:0,turbo:0,aie:0,inv:0,robot:i>=n,bos:[],hum:0,pens:hasard(0,.4),A:[],dev:0};
     for(let d=3;d<9*G.RA*1.3;d+=3) q.tr.push([x-Math.cos(an)*d,y-Math.sin(an)*d]); G.c.push(q); }
-  for(let i=0;i<5+nb;i++) pousse(fruit()); }
+  for(let i=0;i<K.fr+nb;i++) pousse(fruit()); }
 const placeManettes=()=>{ const L=J.L,z=G.z; G.man=(G.n===1?[[.5,1]]:J.coins(G.n)).map(([a,b],i)=>({i,x:a===.5?L.cx:a?L.w-z.r-16:z.r+16,y:b?L.h-z.b/2+1:z.b/2-3,dx:0,dy:0})); };
 
 // ---------- la vie des chenilles ----------
 const angle=a=>{ while(a>Math.PI) a-=TAU; while(a<-Math.PI) a+=TAU; return a; };
 const anneaux=q=>{ const R=[],pas=G.RA*1.24; let d=0,k=1,px=q.x,py=q.y; for(const [x,y] of q.tr){ const l=dist(px,py,x,y); if(l>0) while(d+l>=k*pas&&R.length<q.n){ const u=(k*pas-d)/l; R.push([lerp(px,x,u),lerp(py,y,u)]); k++; } d+=l; px=x; py=y; if(R.length>=q.n) break; } return R; };
-function pense(q,dt){ q.pens-=dt; if(q.pens<=0){ q.pens=hasard(.35,.7); let m=null,b=1e9; for(const z of G.fr){ const d=dist(q.x,q.y,z.x,z.y)*(z.t==='etoile'?.8:1)*hasard(.75,1.5); if(d<b){ b=d; m=z; } } q.vise=m; q.dev=hasard(-.5,.5); }
+function pense(q,dt){ const K=G.K; q.pens-=dt; if(q.pens<=0){ q.pens=hasard(...K.pens); let m=null,b=1e9; for(const z of G.fr){ const d=dist(q.x,q.y,z.x,z.y)*(z.t==='etoile'?.8:1)*hasard(...K.flair); if(d<b){ b=d; m=z; } } q.vise=m; q.dev=hasard(-K.dev,K.dev); }
   if(q.vise&&!G.fr.includes(q.vise)) q.vise=null; if(q.vise) q.but=Math.atan2(q.vise.y-q.y,q.vise.x-q.x)+q.dev*clamp(dist(q.x,q.y,q.vise.x,q.vise.y)/160,0,1);
   const x=q.x+Math.cos(q.a)*G.RT*2.6,y=q.y+Math.sin(q.a)*G.RT*2.6; for(const r of G.c) if(r!==q) for(const [u,v] of r.A) if(dist(x,y,u,v)<G.RA*2.2){ const cote=Math.sign(angle(Math.atan2(v-q.y,u-q.x)-q.a))||1; q.but=q.a-cote*1.5; return; } }
-function cogne(q,x,y){ q.aie=.55; q.inv=2; const perdus=Math.min(3,q.n-3); if(perdus>0){ for(const [u,v] of q.A.slice(q.n-perdus)) pousse('baie_'+NOMS[q.i],clamp(u,G.z.x+22,G.z.x+G.z.w-22),clamp(v,G.z.y+22,G.z.y+G.z.h-22)); q.n-=perdus; } q.a=q.but=Math.atan2(q.y-y,q.x-x); q.libre=.4; if(G.r) R.ev('cogne',q.i,Math.round(q.x),Math.round(q.y)); else choc(q.x,q.y,!q.robot); }
+function cogne(q,x,y){ q.aie=G.K.aie; q.inv=G.K.inv; const perdus=Math.min(G.K.perd,q.n-3); if(perdus>0){ for(const [u,v] of q.A.slice(q.n-perdus)) pousse('baie_'+NOMS[q.i],clamp(u,G.z.x+22,G.z.x+G.z.w-22),clamp(v,G.z.y+22,G.z.y+G.z.h-22)); q.n-=perdus; } q.a=q.but=Math.atan2(q.y-y,q.x-x); q.libre=.4; if(G.r) R.ev('cogne',q.i,Math.round(q.x),Math.round(q.y)); else choc(q.x,q.y,!q.robot); }
 const choc=(X,Y,mien)=>{ if(mien){ J.son.aie(); J.vibre(30); } J.eclats(X,Y,8,'#FFFFFF',110); }, goute=(etoile,i,X,Y,mien)=>{ if(etoile){ if(mien) J.son.etoile(5); J.eclats(X,Y,12,'#FFE07A',160); } else { if(mien){ J.son.miam(); J.vibre(10); } J.eclats(X,Y,6,JC[NOMS[i]][0],100); } };
 function mange(q,z){ G.fr.splice(G.fr.indexOf(z),1); G.neuf=1; const e2=z.t==='etoile'; if(e2) q.turbo=4; q.plus+=e2?3:1; if(G.r) R.ev('mange',q.i,z.id,e2?1:0,Math.round(z.x),Math.round(z.y)); else goute(e2,q.i,z.x,z.y,!q.robot); if(!e2&&!z.t.startsWith('baie')) J.apres(hasard(.5,1.3),()=>{ if(G.etat==='joue') pousse(fruit()); }); q.bos.push(0); q.hum=.4; }
 // avancer d'un petit pas : la même règle pour l'hôte et pour celui qui devine la suite
-function bougeC(q,dt,main){ const z=G.z,m2=G.RT*.9; let vers=q.libre>0?q.a:q.but;
+function bougeC(q,dt,main){ const K=G.K,z=G.z,m2=G.RT*.9; let vers=q.libre>0?q.a:q.but;
   if(!main&&!q.robot){ const X=q.x+Math.cos(q.a)*42,Y=q.y+Math.sin(q.a)*42; if(X<z.x+m2||X>z.x+z.w-m2||Y<z.y+m2||Y>z.y+z.h-m2){ q.but=vers=Math.atan2(z.y+z.h/2-q.y,z.x+z.w/2-q.x); } }
-  q.a=angle(q.a+clamp(angle(vers-q.a),-5.6*dt,5.6*dt)); const av=q.robot&&G.n===1?q.n-G.c[0].n:0, v=G.k*(q.robot?74*(av>3?.72:av<-7?1.14:1):96)*(q.turbo>0?1.5:1)*(q.aie>0?.35:1); q.x+=Math.cos(q.a)*v*dt; q.y+=Math.sin(q.a)*v*dt; q.x=clamp(q.x,z.x+m2,z.x+z.w-m2); q.y=clamp(q.y,z.y+m2+4,z.y+z.h-m2);
+  q.a=angle(q.a+clamp(angle(vers-q.a),-5.6*dt,5.6*dt)); const av=q.robot&&G.n===1?q.n-G.c[0].n:0, v=G.k*(q.robot?K.vo*(av>K.av?K.len:av<-K.re?K.vit:1):K.v)*(q.turbo>0?1.5:1)*(q.aie>0?.35:1); q.x+=Math.cos(q.a)*v*dt; q.y+=Math.sin(q.a)*v*dt; q.x=clamp(q.x,z.x+m2,z.x+z.w-m2); q.y=clamp(q.y,z.y+m2+4,z.y+z.h-m2);
   for(const r of G.dur){ const d=dist(q.x,q.y,r.x,r.y),m=r.r+G.RT*.72; if(d<m){ const u=(q.x-r.x)/(d||1),w=(q.y-r.y)/(d||1); q.x=r.x+u*m; q.y=r.y+w*m; if(q.robot) q.dev+=dt*3; } } }
 // ce qui se passe pendant un pas de jeu : avancer, manger, se cogner
 function vit(dt){
@@ -89,10 +94,10 @@ const listeF=()=>G.fr.map(z=>[z.id,z.t,Math.round(z.x),Math.round(z.y)]), vueC=(
 // le corps suit la tête : chaque anneau reste sur la trace
 const traine=q=>{ const t0=q.tr[0]; if(!t0||dist(t0[0],t0[1],q.x,q.y)>=3) q.tr.unshift([q.x,q.y]); const max=Math.ceil((q.n+q.plus+4)*G.RA*1.24/3)+4; if(q.tr.length>max) q.tr.length=max; q.A=anneaux(q); };
 R.ajoute('chenilles',{ musique:'chenilles',
-  cree(P){ const coins=J.coins(P.length); G={r:true,n:P.length,z:PRE,k:1,RA:11.6,RT:16.4,etat:'joue',t:0,fr:[],dur:[],c:[],etoile:9,bip:10,num:0,duree:R.court?14:DUREE}; G.dur=[{t:'pierre',x:Math.round(400*hasard(.36,.5)),y:Math.round(520*hasard(.6,.68)),r:19},{t:'champ_rouge',x:Math.round(400*hasard(.52,.66)),y:Math.round(520*hasard(.28,.36)),r:17}];
-    P.forEach((i,k)=>{ const [a,b]=coins[k],x=400*(a?.82:.18),y=520*(b?.86:.14),an=a?(b?-Math.PI/2:Math.PI):(b?0:Math.PI/2),q={i,x,y,a:an,but:an,tr:[],n:5,plus:0,tp:0,turbo:0,aie:0,inv:0,libre:0,robot:false,tenu:false,bos:[],hum:0,pens:hasard(0,.4),A:[],dev:0}; for(let d=3;d<9*G.RA*1.3;d+=3) q.tr.push([x-Math.cos(an)*d,y-Math.sin(an)*d]); q.A=anneaux(q); G.c.push(q); }); for(let i=0;i<5+P.length;i++) pousse(fruit()); vueC(); return G; },
-  tout:()=>({dur:G.dur,du:G.duree,f:listeF(),c:G.c.map(q=>[q.i,etatC(q),q.tr.filter((_,k)=>k%4===0).map(p2=>p2.map(Math.round))])}),
-  lis(d){ G={r:true,n:d.c.length,z:PRE,k:1,RA:11.6,RT:16.4,etat:'joue',t:0,duree:d.du,dur:d.dur,fr:d.f.map(([id,t,x,y])=>({id,t,x,y,u:1,d:id%6})),mange:new Map(),c:d.c.map(([i,a,tr])=>({...deC(a,{}),i,tr,bos:[],hum:0,A:[],dev:0,ex:0,ey:0}))}; for(const q of G.c) q.A=anneaux(q); vueC(); return G; },
+  cree(P){ const dif=J.dif(), K=NIV[dif], coins=J.coins(P.length); G={r:true,dif,K,n:P.length,z:PRE,k:1,RA:11.6,RT:16.4,etat:'joue',t:0,fr:[],dur:[],c:[],etoile:9,bip:10,num:0,duree:R.court?14:DUREE}; G.dur=K.dur.map(([t,a,b,c2,d,r])=>({t,x:Math.round(400*hasard(a,b)),y:Math.round(520*hasard(c2,d)),r}));
+    P.forEach((i,k)=>{ const [a,b]=coins[k],x=400*(a?.82:.18),y=520*(b?.86:.14),an=a?(b?-Math.PI/2:Math.PI):(b?0:Math.PI/2),q={i,x,y,a:an,but:an,tr:[],n:5,plus:0,tp:0,turbo:0,aie:0,inv:0,libre:0,robot:false,tenu:false,bos:[],hum:0,pens:hasard(0,.4),A:[],dev:0}; for(let d=3;d<9*G.RA*1.3;d+=3) q.tr.push([x-Math.cos(an)*d,y-Math.sin(an)*d]); q.A=anneaux(q); G.c.push(q); }); for(let i=0;i<K.fr+P.length;i++) pousse(fruit()); vueC(); return G; },
+  tout:()=>({df:G.dif,dur:G.dur,du:G.duree,f:listeF(),c:G.c.map(q=>[q.i,etatC(q),q.tr.filter((_,k)=>k%4===0).map(p2=>p2.map(Math.round))])}),
+  lis(d){ const dif=J.difLue(d.df); G={r:true,dif,K:NIV[dif],n:d.c.length,z:PRE,k:1,RA:11.6,RT:16.4,etat:'joue',t:0,duree:d.du,dur:d.dur,fr:d.f.map(([id,t,x,y])=>({id,t,x,y,u:1,d:id%6})),mange:new Map(),c:d.c.map(([i,a,tr])=>({...deC(a,{}),i,tr,bos:[],hum:0,A:[],dev:0,ex:0,ey:0}))}; for(const q of G.c) q.A=anneaux(q); vueC(); return G; },
   photo:()=>G.c.map(etatC), geste(N,i,d){ const q=G.c.find(z=>z.i===i); if(typeof d==='number'){ q.tenu=true; q.but=d; } else q.tenu=false; }, robot(N,i,v){ const q=G.c.find(z=>z.i===i); q.robot=v; q.tenu=false; },
   pas(N,dt){ G.t+=dt; if(G.t>=G.duree){ const T=G.c.slice().sort((a,b)=>(b.n+b.plus)-(a.n+a.plus)), S=[0,0,0,0]; for(const q of G.c) S[q.i]=q.n+q.plus; G.etat='fini'; R.finit({ordre:T.map(q=>q.i),scores:S,egal:S[T[0].i]===S[T[1].i]}); return; } G.etoile-=dt; if(G.etoile<=0){ G.etoile=hasard(9,14); if(!G.fr.some(q=>q.t==='etoile')) pousse('etoile'); } vit(dt); if(G.neuf){ G.neuf=0; R.ev('fr',listeF()); } },
   effet(N,[k,a,b,c2,d,e2]){ const hote=R.role==='hote'; if(k==='fr'){ if(hote) return; const av=new Map(G.fr.map(z=>[z.id,z])); G.fr=a.map(([id,t,x,y])=>{ const v=av.get(id); if(v) return v; const z={id,t,x,y,u:0,d:id%6}; J.anime(z,{u:1},.5,'ressort'); return z; }); return; }
