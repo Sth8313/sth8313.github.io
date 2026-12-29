@@ -1,0 +1,26 @@
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+:root{--prune:#8E1F4C;--texte:#5A2742;--rose:#E9457A;--creme:#FFF6E0;--sable:#DDA276;--nuit:#43205F}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Comic Relief','Trebuchet MS',sans-serif;color:var(--texte);background:linear-gradient(#6A2C6E,#43205F 60%,#2E1A45) fixed;line-height:1.45;font-size:18px;padding:20px 14px 60px}
+main{max-width:780px;margin:0 auto}
+header{text-align:center;color:#fff;padding:10px 0 18px}
+h1{font-size:34px;line-height:1.15}
+header p{font-size:19px;color:#FFE9A8;margin-top:6px}
+.carte{background:var(--creme);border-radius:28px;box-shadow:0 7px 0 var(--sable);padding:20px 20px 22px;margin:0 0 26px;break-inside:avoid}
+h2{color:var(--prune);font-size:25px;line-height:1.2;display:flex;gap:12px;align-items:center;margin-bottom:12px}
+h2 b{flex:none;width:42px;height:42px;border-radius:50%;background:var(--rose);color:#fff;display:grid;place-items:center;font-size:23px;box-shadow:0 4px 0 #A32857}
+h3{color:var(--prune);font-size:20px;margin:14px 0 4px}
+.deux{display:flex;gap:20px;align-items:flex-start}
+.deux>div{flex:1;min-width:0}
+img.ecran{width:190px;height:auto;border-radius:22px;border:5px solid #3A1430;display:block;flex:none;background:#3A1430}
+ol,ul{padding-left:24px}
+li{margin:6px 0}
+li::marker{color:var(--rose);font-weight:700}
+.note{background:#FFE3EC;border-radius:16px;padding:10px 14px;margin-top:12px}
+.vert{background:#DFF3E1}
+strong{color:var(--prune)}
+a{color:#C22A62;font-weight:700}
+.boutons{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:4px 0 24px}
+.boutons a{background:var(--creme);color:var(--prune);text-decoration:none;border-radius:24px;padding:11px 20px;box-shadow:0 5px 0 var(--sable)}
+@media (max-width:560px){ body{font-size:17px} .deux{flex-direction:column;align-items:center} .deux>div{width:100%} img.ecran{width:210px} h1{font-size:29px} }
+@media print{ @page{size:A4;margin:11mm} body{background:#fff;padding:0;font-size:12.4pt;line-height:1.38} header{color:var(--prune);padding:0 0 10px} header p{color:var(--texte)} .carte{box-shadow:none;border:1.6px solid #E5B98F;background:#FFFBF0;margin-bottom:12px;padding:13px 16px} .boutons{display:none} h2{font-size:17pt;margin-bottom:7px} h3{font-size:13.5pt;margin-top:9px} img.ecran{width:138px;border-width:4px;border-radius:16px} li{margin:3px 0} *{-webkit-print-color-adjust:exact;print-color-adjust:exact} }
