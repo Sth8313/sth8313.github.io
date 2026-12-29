@@ -16,9 +16,11 @@ J.fin=({note=3,gain=0,titre,suite,rejoue,dessin,icone='i_jouer',icoR='i_recommen
 // étoiles gagnées selon la note, et niveau suivant (avec un plafond selon l'âge : 6, 7, 8 ans ; libre à partir de 9)
 // 3 étoiles : on monte ; 2 : on reste (cinq fois de suite, on monte quand même) ; 1 : on descend
 const CAP=J.CAP={gouter:[9,12,15],dodo:[7,11,15],fleur:[6,8,11],grenouilles:[8,11,15],chemin:[10,14,20],taupes:[9,13,18],obstacles:[8,12,18],reflexes:[8,12,18],docteur:[7,10,14],memory:[5,6,9],labyrinthe:[8,11,15],bulles:[12,18,30]};
-J.plafond=jeu=>{ const a=J.age(),c=CAP[jeu]; return !c||a>=9?999:a<6?Math.ceil(c[0]*(a<5?.5:.75)):c[a-6]; };
+// au plafond de son âge, trois parties à 3 étoiles ouvrent quand même le niveau suivant : une enfant douée n'est jamais arrêtée
+const sup=jeu=>J.save&&J.save.sup&&+J.save.sup[jeu]||0;
+J.plafond=jeu=>{ const a=J.age(),c=CAP[jeu]; return !c||a>=9?999:(a<6?Math.ceil(c[0]*(a<5?.5:.75)):c[a-6])+sup(jeu); };
 J.borne=()=>{ for(const k in CAP) J.save.niv[k]=Math.min(J.save.niv[k]||1,J.plafond(k)); }; // après un changement d'âge, et au démarrage
-J.gain=note=>[0,5,8,12][note]; J.monte=(jeu,note)=>{ const n=J.save.niv[jeu]||1, P=J.save.pal=J.save.pal||{}, monte=Math.min(n+1,J.plafond(jeu)); if(note>=3){ J.save.niv[jeu]=monte; P[jeu]=0; } else if(note===2){ P[jeu]=(P[jeu]||0)+1; if(P[jeu]>=5){ J.save.niv[jeu]=monte; P[jeu]=0; } } else { J.save.niv[jeu]=Math.max(1,n-1); P[jeu]=0; } J.sauver(); };
+J.gain=note=>[0,5,8,12][note]; J.monte=(jeu,note)=>{ const n=J.save.niv[jeu]||1, P=J.save.pal=J.save.pal||{}; if(note>=3&&n>=J.plafond(jeu)){ const H=J.save.haut=J.save.haut||{}; H[jeu]=(H[jeu]||0)+1; if(H[jeu]>=3){ H[jeu]=0; (J.save.sup=J.save.sup||{})[jeu]=sup(jeu)+1; } } const monte=Math.min(n+1,J.plafond(jeu)); if(note>=3){ J.save.niv[jeu]=monte; P[jeu]=0; } else if(note===2){ P[jeu]=(P[jeu]||0)+1; if(P[jeu]>=5){ J.save.niv[jeu]=monte; P[jeu]=0; } } else { J.save.niv[jeu]=Math.max(1,n-1); P[jeu]=0; } J.sauver(); };
 // fin d'un jeu du soir : on retourne sur la carte
 J.finSoir=(jeu,etape,note,q={})=>{ const p=J.ecran&&J.ecran.p||{}; if(etape===1) J.save.notes={}; (J.save.notes=J.save.notes||{})[etape]=note; J.monte(jeu,note); J.fin({note,gain:J.gain(note),titre:q.titre,dessin:q.dessin,suite:()=>J.pochette(jeu==='dodo'?3:1,()=>J.aller('balade',{fini:etape})),rejoue:()=>J.pochette(1,()=>J.aller(jeu,p))}); };
 // fin d'un mini-jeu : niveau suivant ou retour au menu, avec une pochette d'autocollants

@@ -16,7 +16,7 @@ const note=(q,z)=>{ q.j=z.j; if(z.l) q.l=z.l; return q; };
 
 // ---------- le programme : quel jeu à quelle étape ----------
 // étapes 5 et 11 : coffres ; 14 : grand défi ; 15 : dodo ; 8 : dodo tant qu'il manque des amis. Le reste : tous les jeux du menu, chacun son tour, avec les préférés de chaque pays
-const AIME=[['taupes','fleur','gouter'],['gouter','taupes','obstacles'],['chemin','labyrinthe','hiboux','ombre'],['grenouilles','docteur','memory'],['bulles','obstacles','reflexes'],['glissade','bonnets','labyrinthe'],['fleur','bulles','chemin'],['briques','reflexes','hiboux']];
+const AIME=[['taupes','fleur','gouter','arrosoir'],['gouter','potions','obstacles','cahier'],['chemin','hiboux','ombre','fantomes'],['grenouilles','docteur','memory','puzzle'],['bulles','coffre','reflexes','arrosoir'],['glissade','bonnets','labyrinthe','livre'],['pecheur','bulles','fleur','monstres'],['pecheur','briques','hiboux','monstres']];
 const DEBUT=['glissade','chemin','grenouilles','taupes'], COURTS=['glissade','chemin','grenouilles','gouter','obstacles','reflexes','memory','taupes','docteur','labyrinthe'], SORTES=['coffre','dodo','defi'];
 const existe=n=>SORTES.includes(n)||!!(J.ecrans[n]&&J.modeles['mini_'+n]), jeux=()=>J.MINI.map(j=>j[0]).filter(n=>n!=='dodo'&&existe(n)), courts=()=>jeux().filter(n=>COURTS.includes(n)||J.ecrans[n].court);
 const manque=()=>J.ORDRE.filter(n=>!J.save.amis.includes(n)).length;
@@ -51,7 +51,7 @@ const joue=(k,j,q)=>{ if(J.trans) return; essai(k,j); J.aller(j,{soir:cle(k),...
 const aller0=J.aller; J.aller=(nom,pa)=>{ if(V&&V.habille&&!J.fenetre&&!J.trans&&J.ecran===J.ecrans.balade){ V.ensuite=[nom,pa]; return Promise.resolve(); } if(!J.trans&&pa&&pa.soir&&J.ecran&&J.ecran.p===pa&&J.ecran.nom===nom){ const k=kDe(pa.soir); if(k>=0) essai(k,nom); } return aller0(nom,pa); };
 const etapeDe=()=>{ const E=J.ecran; return kDe((E&&E.p||{}).soir); }, versRoute=()=>J.aller('balade');
 // fin d'un jeu lancé depuis la route ; lancé du menu des mini-jeux, il finit comme eux
-const finMini0=J.finMini; J.finSoir=(jeu,et,nt,q={})=>{ const k=etapeDe(), pa=J.ecran&&J.ecran.p; if(k<0){ finMini0(jeu,nt,q); return; } if(pa.defi!==undefined&&finManche(k,jeu,nt)) return;
+const finMini0=J.finMini; J.finSoir=(jeu,et,nt,q={})=>{ const k=etapeDe(), pa=J.ecran&&J.ecran.p; if(k<0){ if(pa) pa.soir=0; finMini0(jeu,nt,q); return; } if(pa.defi!==undefined&&finManche(k,jeu,nt)) return;
   J.monte(jeu,nt); inscrit(k,nt,{t:'jeu',j:jeu}); if(!q.dessin) J.charger([J.maison(J.save.maison)]); J.fin({note:nt,gain:J.gain(nt),titre:q.titre,dessin:q.dessin,suite:()=>J.pochette(1,versRoute),rejoue:()=>J.pochette(1,()=>J.aller(jeu,pa))}); };
 // en haut des jeux : le numéro de l'étape, et Caracole qui avance vers l'étoile
 let barre=0,barreE=null; J.barreSoir=(et,av=0)=>{ const L=J.L,q=J.x,k=etapeDe(),x=Math.max(174,(L.w-120)/2+20),y=46,u=clamp(et===5?av/.6:av,0,1),g0=k<0?-92:-64; if(barreE!==J.ecran){ barreE=J.ecran; barre=u; } barre+=(u-barre)*.12; J.boite(x-102,y-18,204,36,18,'#FFF6E0',4);
