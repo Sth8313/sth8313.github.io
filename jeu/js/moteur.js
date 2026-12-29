@@ -125,18 +125,22 @@ J.volantes=[]; J.compteurBat=0;
 
 // ---------- sauvegarde ----------
 const CLE='jardin-ellana-1';
-const NEUF=()=>({ v:1, etoiles:0, total:0, niv:{glissade:1,chemin:1,grenouilles:1,gouter:1,dodo:1,taupes:1,fleur:1,obstacles:1,reflexes:1,docteur:1,memory:1,labyrinthe:1,briques:1,bulles:1}, rec:{}, au:{}, pages:{}, etape:1, soirs:0, age:6, debut:Date.now(), amis:[], jardin:null, maison:{toit:'tuiles',coq:'rose',guir:0}, toits:['tuiles'], coqs:['rose'], musique:1, sons:1, vu:{}, dif:2 });
-J.lire = ()=>{ let s=null; try{ s=JSON.parse(localStorage.getItem(CLE)||'null'); }catch(_){ } const n=NEUF(); if(s&&s.v===1){ for(const k in n) if(s[k]===undefined) s[k]=n[k]; s.niv=Object.assign(n.niv,s.niv); s.maison=Object.assign(n.maison,s.maison); J.save=s; } else J.save=n; };
+const NEUF=()=>({ v:1, etoiles:0, total:0, niv:{glissade:1,chemin:1,grenouilles:1,gouter:1,dodo:1,taupes:1,fleur:1,obstacles:1,reflexes:1,docteur:1,memory:1,labyrinthe:1,briques:1,bulles:1}, rec:{}, au:{}, pages:{}, etape:1, soirs:0, age:6, debut:Date.now(), amis:[], jardin:null, maison:{toit:'tuiles',coq:'rose',guir:0}, toits:['tuiles'], coqs:['rose'], tenue:{tete:'paquerette',yeux:'',cou:'',ami:'',trace:'arcenciel',fumee:'ronds'}, garde:[], musique:1, sons:1, vu:{}, dif:2 });
+J.lire = ()=>{ let s=null; try{ s=JSON.parse(localStorage.getItem(CLE)||'null'); }catch(_){ } const n=NEUF(); if(s&&s.v===1){ for(const k in n) if(s[k]===undefined) s[k]=n[k]; s.niv=Object.assign(n.niv,s.niv); s.maison=Object.assign(n.maison,s.maison); s.tenue=Object.assign(n.tenue,s.tenue); J.save=s; } else J.save=n; if(J.majTenue) J.majTenue(); };
 J.sauver = ()=>{ try{ localStorage.setItem(CLE,JSON.stringify(J.save)); }catch(_){ } };
-J.effacer = ()=>{ const {age,debut}=J.save||{}; J.save=NEUF(); if(age){ J.save.age=age; J.save.debut=debut; } J.sauver(); };
+J.effacer = ()=>{ const {age,debut}=J.save||{}; J.save=NEUF(); if(age){ J.save.age=age; J.save.debut=debut; } J.sauver(); if(J.majTenue) J.majTenue(); };
 // le jeu grandit avec elle : l'âge réglé par les parents, plus les années passées depuis
 // le prénom de qui joue ici : celui de sa carte, sinon Ellana
 J.prenom = ()=>(J.amies&&J.amies.moi&&J.amies.moi.nom)||J.save.prenom||'Ellana';
 J.age = ()=>Math.min(12,J.save.age+Math.max(0,Math.floor((Date.now()-J.save.debut)/31557600000)));
 
 // ---------- passage d'un écran à l'autre : une étoile qui se ferme puis s'ouvre ----------
-J.aller = async (nom,p={})=>{ if(J.trans) return; J.fenetre=null; J.carte=null; const T=J.trans={u:0,x:J.L.cx,y:J.L.cy}; J.son.passage(); await J.anime(T,{u:1},.42,'doux'); const v=J.ecran; if(v&&v.quitter) v.quitter(); J.pause=false; J.boutons=[]; J.parts=[]; J.tweens=[]; J.minuteurs=[]; J.volantes=[]; J.enVol=0; const E=J.ecrans[nom]; J.ecran=null; affine(); J.oublieFonds(E.fonds||[]);
-  const noms=typeof E.sprites==='function'?E.sprites(p):E.sprites||[]; J.allege(noms); await J.charger(noms); if(E.charger) await E.charger(p); J.ecran=E; E.nom=nom; E.p=p; J.boutons=[]; E.entrer(p); T.ouvre=1; await J.anime(T,{u:0},.45,'doux'); J.trans=null; if(E.pret) E.pret(p); };
+J.aller = async (nom,p={})=>{ if(J.trans) return; J.fenetre=null; J.carte=null; const T=J.trans={u:0,x:J.L.cx,y:J.L.cy}; J.son.passage(); await J.anime(T,{u:1},.42,'doux'); const v=J.ecran; if(v&&v.quitter) v.quitter(); J.pause=false;
+  // si une page ne s'ouvre pas (une image, une erreur), on ne reste jamais dans le noir : retour à l'accueil
+  const pose=async(nom,p)=>{ J.boutons=[]; J.parts=[]; J.tweens=[]; J.minuteurs=[]; J.volantes=[]; J.enVol=0; const E=J.ecrans[nom]; J.ecran=null; affine(); J.oublieFonds(E.fonds||[]);
+    const noms=typeof E.sprites==='function'?E.sprites(p):E.sprites||[]; J.allege(noms); await J.charger(noms); if(E.charger) await E.charger(p); E.nom=nom; E.p=p; J.ecran=E; J.boutons=[]; E.entrer(p); return E; };
+  let E=null; try{ E=await pose(nom,p); }catch(e){ console.error('page '+nom+' : '+(e&&e.stack||e)); try{ E=await pose('accueil',{}); }catch(f){ console.error('accueil : '+(f&&f.stack||f)); J.trans=null; return; } }
+  T.ouvre=1; await J.anime(T,{u:0},.45,'doux'); J.trans=null; if(E.pret) E.pret(E.p); };
 // l'étoile se ferme, puis la page change (on part jouer chez une amie, ou on rentre)
 J.quitte = async fn=>{ if(!J.trans){ J.fenetre=null; J.carte=null; const T=J.trans={u:0,x:J.L.cx,y:J.L.cy}; J.son.passage(); await J.anime(T,{u:1},.42,'doux'); } fn(); };
 const dessineTrans=()=>{ const T=J.trans; if(!T) return; const c=J.x,L=J.L,R=Math.hypot(L.w,L.h)*1.25*(1-T.u); c.fillStyle='#E9457A'; if(T.u>=.999){ c.fillRect(-2,-2,L.w+4,L.h+4); const n=3; for(let i=0;i<n;i++) J.rond(L.cx-26+i*26,L.cy+Math.sin(J.t*7-i*.8)*8,7,'#FFF6E0'); return; }
