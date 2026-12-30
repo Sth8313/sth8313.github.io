@@ -16,13 +16,13 @@ J.livrePour=()=>{ const n=nomDe(J.ecran); return PAGES[n]?n:''; }; J.aRegles=n=>
 // ---------- la voix : elle lit la page à celles qui ne lisent pas encore ----------
 // Un téléphone a plusieurs voix « françaises », dont des voix de robot (Eddy, Flo, Reed…) à l'accent bizarre, et la première de la liste en est souvent une : on note chaque voix, et on garde la meilleure
 const ROBOT=/eloquence|^(eddy|flo|grandma|grandpa|grand-mère|grand-père|reed|rocko|sandy|shelley|jacques)\b/i, BELLE=/audrey|aur[ée]lie|marie|thomas|virginie|am[ée]lie|google|hortense|denise|julie/i;
-const noteVoix=v=>{ const n=(v.name||'')+' '+(v.voiceURI||''); if(!/^fr/i.test(v.lang||'')) return -1; if(ROBOT.test(v.name||'')||/eloquence/i.test(n)) return 0; return 1+(/^fr[-_]FR/i.test(v.lang)?8:0)+(BELLE.test(n)?4:0)+(/premium|enhanced|améliorée|natural/i.test(n)?2:0)+(v.localService?1:0); };
-const V=J.voix=(()=>{ const syn=window.speechSynthesis; let choix=null; const cherche=()=>{ try{ const L=syn.getVoices().filter(v=>noteVoix(v)>=0).sort((a,b)=>noteVoix(b)-noteVoix(a)); choix=L[0]||null; }catch(_){ } }; if(syn){ cherche(); try{ syn.addEventListener('voiceschanged',cherche); }catch(_){ syn.onvoiceschanged=cherche; } }
+const noteVoix=v=>{ const n=(v.name||'')+' '+(v.voiceURI||''); if(!/^fr/i.test(v.lang||'')) return -1; if(ROBOT.test(v.name||'')||/eloquence/i.test(n)) return 0; return 1+(/^fr[-_]FR/i.test(v.lang)?8:0)+(/audrey/i.test(n)?8:BELLE.test(n)?/thomas/i.test(n)?3:4:0)+(/premium|enhanced|améliorée|natural/i.test(n)?2:0)+(v.localService?1:0); };
+const V=J.voix=(()=>{ const syn=window.speechSynthesis; let choix=null, toutes=[]; const cherche=()=>{ try{ const L=syn.getVoices().filter(v=>noteVoix(v)>=0).sort((a,b)=>noteVoix(b)-noteVoix(a)); toutes=L.filter(v=>noteVoix(v)>0); choix=L.find(v=>J.save&&J.save.voixNom&&v.name===J.save.voixNom)||L[0]||null; }catch(_){ } }; if(syn){ cherche(); try{ syn.addEventListener('voiceschanged',cherche); }catch(_){ syn.onvoiceschanged=cherche; } }
   const appli=()=>!!(window.Hote&&Hote.parle); let fin=0, ouverte=false, tard=0;
   // sur iPhone, la voix ne se laisse réveiller que par un doigt : le toucher qui ouvre le livre l'éveille, sans un bruit
   const eveille=()=>{ if(ouverte||!syn||appli()||!(J.carte&&J.carte.livre)) return; ouverte=true; try{ if(!syn.speaking&&!syn.pending){ const m=new SpeechSynthesisUtterance(' '); m.volume=0; syn.speak(m); } }catch(_){ } }; for(const n of ['touchend','click']) document.addEventListener(n,eveille,{passive:true});
   const voixAppli=()=>{ try{ return !Hote.voix||Hote.voix()!=='non'; }catch(_){ return false; } };
-  return { nom:()=>choix?choix.name:'', possible:()=>appli()?voixAppli():!!syn&&(!!choix||(cherche(),!!choix)), active:()=>J.save.voix!==0&&J.save.sons!==0,
+  return { nom:()=>choix?choix.name:'', liste:()=>{ if(!appli()&&syn) cherche(); return appli()?[]:toutes.map(v=>v.name); }, prends(n){ J.save.voixNom=n; J.sauver(); cherche(); }, possible:()=>appli()?voixAppli():!!syn&&(!!choix||(cherche(),!!choix)), active:()=>J.save.voix!==0&&J.save.sons!==0,
     dit(t){ this.tais(); if(!this.possible()||!this.active()) return; fin=J.t+2+t.length*.085; J.son.baisse(.25); try{ if(appli()) Hote.parle(t); else { const m=new SpeechSynthesisUtterance(t); if(noteVoix(choix)>0){ m.voice=choix; m.lang=choix.lang; } else m.lang='fr-FR'; m.rate=.95; m.pitch=1; m.onend=()=>{ if(m!==this.m) return; fin=0; J.son.baisse(1); }; this.m=m; clearTimeout(tard); tard=setTimeout(()=>{ try{ if(this.m===m) syn.speak(m); }catch(_){ } },70); } }catch(_){ fin=0; J.son.baisse(1); } },
     tais(){ if(fin) J.son.baisse(1); fin=0; this.m=null; clearTimeout(tard); try{ if(appli()) Hote.parle(''); else if(syn&&(syn.speaking||syn.pending)) syn.cancel(); }catch(_){ } }, veille(){ if(fin&&J.t>fin){ fin=0; J.son.baisse(1); } } }; })();
 
@@ -66,6 +66,8 @@ J.livre=nom=>{ if(J.carte||J.trans) return; const P=pagesDe(nom); if(!P||!P.leng
 // un changement d'écran emporte le livre : la voix se tait aussi
 const aller0=J.aller; J.aller=(...a)=>{ if(J.carte&&J.carte.livre) V.tais(); return aller0(...a); };
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) V.tais(); });
+// le choix de la voix, quand le téléphone en propose plusieurs en français : toucher la ligne passe à la suivante et la fait entendre
+(J.lignesGrands=J.lignesGrands||[]).push({si:()=>V.liste().length>1,ic:'i_voix',fait:()=>({t:'La voix des règles',s2:V.nom().replace(/\s*\(.*$/,'')+', toucher pour changer',ic:'i_voix',zi:1,go:()=>{ const N=V.liste(); V.prends(N[(N.indexOf(V.nom())+1)%N.length]); J.ecran.placer(); V.dit('Bonjour ! C’est moi qui lis les règles des jeux.'); }})});
 document.addEventListener('keydown',e=>{ const F=J.carte; if(!F||!F.livre) return; if(e.key==='ArrowLeft') F.va(-1); else if(e.key==='ArrowRight') F.va(1); else if(e.key==='Escape') F.ferme(); });
 
 // ---------- le bouton livre ----------
