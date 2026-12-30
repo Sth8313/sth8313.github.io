@@ -2,7 +2,7 @@
 /* Accueil : Caracole écrit « Ellana » avec sa trace brillante, puis attend. */
 (()=>{
 const A=Dess,{g,c,o}=A,{colline,ciel,HERBE}=J.dec;
-let P=[],lg=0,av=0,fini=false,h0={},vitesse=1,habits=null,plan=null,touche=-9;
+let P=[],lg=0,av=0,fini=false,h0={},vitesse=1,habits=null;
 const fond=(D,w,h)=>{ const b=h-176, r=A.rng(5); let O=ciel(D,w,h,[[0,'#DE4A7C'],[.26,'#F2707A'],[.46,'#FF9C75'],[.60,'#FFC98A'],[.72,'#FFE9B5'],[1,'#FFE9B5']]); const sx=w*.75,sy=b-184;
   O+=c(sx,sy,190,D.rad([[0,'#FFF6D0',.95],[.4,'#FFE3A0',.5],[1,'#FFD08A',0]]))+c(sx,sy,66,'#FFF8DC'); const n=Math.round(w/62); for(let i=0;i<n;i++){ const x=(i+.4+r()*.3)*w/n; O+=A.lointain(x,b-104,56+r()*92,'#F4A184',.8+r()*.7); }
   O+=colline(D,w,h,[[0,b-120],[.3,b-138],[.55,b-116],[.82,b-126],[1,b-134]],'#F0A77E','#D98668','#FFE6AE',b-150,b-20); O+=colline(D,w,h,[[0,b-52],[.28,b-80],[.56,b-60],[.82,b-66],[1,b-86]],'#86B768','#3C8F5F','#F6EFA0',b-90,b+90); O+=colline(D,w,h,[[0,b-4],[.24,b-22],[.62,b-10],[.85,b-8],[1,b-24]],'#46A565','#157257','#C9EE95',b-20,b+130); return O; };
@@ -25,7 +25,7 @@ const montreCintre=()=>{ habits.visible=true; habits.ech=.2; J.anime(habits,{ech
 const bond=()=>{ J.son.cri('caracole'); J.vibre(12); heros.sx=1.12; heros.sy=.86; J.anime(heros,{sx:1,sy:1},.7,'ressort'); J.anime(heros,{saute:34},.18,'sort').then(()=>J.anime(heros,{saute:0},.34,'rebond')); J.coeurs(h0.x+50,h0.y-150,3); };
 J.ecrans.accueil={ fonds:['accueil','accueil2'], sprites:()=>[...J.communs,'paq','champ_rouge','champ_or','nuage','i_deux','i_mini','i_autoc','i_parents','i_amies','i_cintre','etoileD','feuille',J.maison(J.save.maison)],
   charger:async()=>{ await Promise.all([J.fond('accueil',fond),J.fond('accueil2',avant)]); }, placer,
-  entrer(pa){ fini=!!(pa&&pa.habits); placer(); av=fini?lg:0; heros.k=fini?1:0; heros.saute=0; heros.sx=heros.sy=1; plan=null; touche=-9; vitesse=J.dejaVu?2.4:1; J.dejaVu=true; J.son.musique('accueil'); },
+  entrer(pa){ fini=!!(pa&&pa.habits); placer(); av=fini?lg:0; heros.k=fini?1:0; heros.saute=0; heros.sx=heros.sy=1; vitesse=J.dejaVu?2.4:1; J.dejaVu=true; J.son.musique('accueil'); },
   pret(pa){ if(pa&&pa.habits) bond(); }, quitter(){ J.oublieTraces(); },
   maj(dt){ if(!fini){ const u=av/lg; av+=dt*vitesse*lg*(.12+.3*Math.sin(clamp(u,0,1)*Math.PI))/1.02; const [x,y]=plume(Math.min(av,lg)); if(Math.random()<.5) J.part({x:x+hasard(-6,6),y:y+hasard(-6,6),vx:hasard(-20,20),vy:hasard(-10,40),r:hasard(3,7),c:pioche(['#FFF3B0','#FFFFFF','#CDEEFF']),vie:.6}); if(av>=lg) arrive(); }
     else if(Math.random()<dt*1.6){ const s=pioche(P), q=pioche(s); J.part({x:q[0],y:q[1],r:hasard(5,10),vie:.7,vr:2}); } },
@@ -36,6 +36,6 @@ J.ecrans.accueil={ fonds:['accueil','accueil2'], sprites:()=>[...J.communs,'paq'
     if(heros.k>0) J.caracole(h0.x,h0.y-heros.saute,1.02*heros.k,{sx:heros.sx,sy:heros.sy,humeur:'joie',regard:J.t-J.regard.t<2.5?null:[3,-1]});
     J.sp('champ_rouge',L.cx-169,b+88,.66); J.poseFond('accueil2'); J.sp('halo',L.cx+156,b-62,.5,0,false,.8); J.sp('etoile',L.cx+177,b-88+Math.sin(t*2)*2,.36,.34+Math.sin(t*1.7)*.12); J.sp('halo',L.cx-113,b-170,.36,0,false,.8); J.sp('etoileD',L.cx-113,b-170+Math.sin(t*1.6+1)*4,.38,-.28);
     J.txt('Le jardin d’',L.cx,h0.yT-170,36,'#A32857'); J.txt('Le jardin d’',L.cx,h0.yT-173,36,'#FFF6E0'); },
-  bas(p){ J.regard={x:p.x,y:p.y,t:J.t}; if(!fini){ arrive(); return; } if(Math.abs(p.x-h0.x)<125&&p.y>h0.y-230&&p.y<h0.y+10){ bond(); const seule=J.t-touche>1.4; touche=J.t; if(plan) plan.fn=()=>{}; plan=seule?J.apres(.75,()=>{ if(J.ecran===J.ecrans.accueil&&!J.trans&&!J.fenetre&&!J.carte) garderobe(); }):null; } else { J.eclats(p.x,p.y,7,'#FFF6E0'); J.son.bulle(); } },
+  bas(p){ J.regard={x:p.x,y:p.y,t:J.t}; if(!fini){ arrive(); return; } if(Math.abs(p.x-h0.x)<125&&p.y>h0.y-230&&p.y<h0.y+10){ bond(); } else { J.eclats(p.x,p.y,7,'#FFF6E0'); J.son.bulle(); } },
   bouge(p){ J.regard={x:p.x,y:p.y,t:J.t}; } };
 })();
