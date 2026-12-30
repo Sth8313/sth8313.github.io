@@ -102,7 +102,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0E4F58;overscroll-beh
 setInterval(function(){ if(document.hidden||typeof J==='undefined'||!J.ecran||J.trans||!J.cv.width) return; if(J.ecran!==vu){ vu=J.ecran; n=0; } if(++n>2&&n%8) return;
   try{ x.drawImage(J.cv,0,0,J.cv.width,3,0,0,1,1); var p=x.getImageData(0,0,1,1).data, c='#'+[p[0],p[1],p[2]].map(function(v){ return (v<16?'0':'')+v.toString(16); }).join(''); if(c!==avant){ avant=c; m.setAttribute('content',c); J.cv.style.backgroundColor=c; document.documentElement.style.backgroundColor=c; document.body.style.backgroundColor=c; } }catch(e){} },600); })();
 </script>
-<script>if(typeof J!=='undefined') J.numero='1.0.34 (page du 30/12 à 21 h 25)';</script>
+<script>if(typeof J!=='undefined') J.numero='1.0.34 (page du 30/12 à 21 h 32)';</script>
 <script>if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});</script>
 </body>
 </html>
