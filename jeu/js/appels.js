@@ -1,7 +1,7 @@
 'use strict';
 /* Appeler un ami dont le jeu est fermé : son téléphone montre « Ellana veut jouer avec toi ! ». Seulement si, chez lui, un grand l'a voulu.
    Aucun serveur à nous : chaque appareil reçoit une adresse du service de notifications de son téléphone (norme Web Push), et la confie, chiffrée, à ses amis. L'appel est fermé avec la clé de cet appareil (RFC 8291) :
-   ni Google ni Apple ne peuvent le lire. Envoyer demande l'application Android (Hote.poste) : les services refusent les pages web. Recevoir marche aussi sur un iPhone, si le jeu est sur l'écran d'accueil.
+   ni Google ni Apple ne peuvent le lire. L'application Android envoie elle-même (Hote.poste) ; un iPhone passe par le relais, car les services refusent les pages web. Recevoir marche aussi sur un iPhone, si le jeu est sur l'écran d'accueil.
    Jamais trop : dix minutes entre deux appels au même ami, dix appels par jour, rien la nuit ; et celui qui reçoit compte aussi de son côté (Avis.java). */
 (()=>{
 const AM=J.amies; if(!AM||!AM.possible()) return;
@@ -34,16 +34,21 @@ AP.signe=async ad=>{ const pub=deB(ad.v), cle=await crypto.subtle.importKey('jwk
 
 // ---------- appeler ----------
 const poste=new Map(); window.addEventListener('ellana-poste',e=>{ const d=e.detail; if(d&&poste.has(d.n)){ poste.get(d.n)(d.c); poste.delete(d.n); } });
-AP.peut=()=>!!(H&&H.poste);
+// l'application envoie elle-même ; la page web (iPhone) passe par le relais (dépôt relais-ellana, chez Cloudflare) : il porte l'enveloppe fermée sans pouvoir la lire
+const RELAIS='https://relais-ellana.syl-thom.workers.dev/', PAGE='https://sth8313.github.io'; AP.relais=()=>!H&&(location.origin===PAGE||!!window.RELAIS_ESSAI);
+AP.peut=()=>!!(H?H.poste:AP.relais());
+// rend la réponse d'Apple ou de Google (201 : reçu), 0 si rien n'est parti
+const envoie=async(ad,clair,ttl)=>{ const corps=b64u(await AP.ferme(ad,JSON.stringify(clair))), h={Authorization:await AP.signe(ad),TTL:ttl,Urgency:'high','Content-Encoding':'aes128gcm','Content-Type':'application/octet-stream'};
+  if(H){ const n=b64u(alea(6)).replace(/[-_]/g,'x'), rep=new Promise(ok=>{ poste.set(n,ok); setTimeout(()=>{ if(poste.delete(n)) ok(0); },15000); }); H.poste(n,ad.e,JSON.stringify(h),corps); return rep; }
+  const stop=new AbortController(), t=setTimeout(()=>stop.abort(),15000); try{ const q=await fetch(window.RELAIS_ESSAI||RELAIS,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({u:ad.e,h,c:corps}),signal:stop.signal,credentials:'omit',referrerPolicy:'no-referrer'}); return q.ok?(await q.json()).c||0:0; }catch(_){ return 0; }finally{ clearTimeout(t); } };
 // chez lui, est-ce l'heure de jouer ? (son heure à lui, pas la nôtre)
 const nuit=ad=>{ const d=new Date(Date.now()-(ad.z??new Date().getTimezoneOffset())*60e3).getUTCHours(), [a,b]=ad.h||[LEVER,COUCHER]; return d<a||d>=b; };
 // rend 'ok', 'tot' (on vient de l'appeler), 'trop' (assez pour aujourd'hui), 'nuit', 'sans' (pas d'adresse) ou 'rate'
 AP.appelle=async id=>{ const ad=AM.adresseDe(id), m=AM.moi; if(!ad||!m||!AP.peut()) return 'sans'; const t=Date.now(), j=new Date().toDateString(); K.t=K.t||{}; if(K.j!==j){ K.j=j; K.n=0; } if(nuit(ad)) return 'nuit'; if(t-(K.t[id]||0)<UN_AMI) return 'tot'; if(K.n>=PAR_JOUR) return 'trop';
-  K.t[id]=t; K.n++; garde(); try{ const corps=await AP.ferme(ad,JSON.stringify({k:'inv',i:AM.monId(),n:m.nom,t})), n=b64u(alea(6)).replace(/[-_]/g,'x'), r=new Promise(ok=>{ poste.set(n,ok); setTimeout(()=>{ if(poste.delete(n)) ok(0); },15000); });
-    Hote.poste(n,ad.e,JSON.stringify({Authorization:await AP.signe(ad),TTL:'900',Urgency:'high','Content-Encoding':'aes128gcm','Content-Type':'application/octet-stream'}),b64u(corps)); const c2=await r; if(c2>=200&&c2<300){ attente[id]=Date.now(); return 'ok'; } if(c2===404||c2===410) AM.oublieAdresse(id); delete K.t[id]; K.n--; garde(); return 'rate'; }catch(e){ console.warn('appel : '+e.message); return 'rate'; } };
+  K.t[id]=t; K.n++; garde(); try{ const c2=await envoie(ad,{k:'inv',i:AM.monId(),n:m.nom,t},'900'); if(c2>=200&&c2<300){ attente[id]=Date.now(); return 'ok'; } if(c2===404||c2===410) AM.oublieAdresse(id); delete K.t[id]; K.n--; garde(); return 'rate'; }catch(e){ console.warn('appel : '+e.message); return 'rate'; } };
 // prévenir Sylvain qu'un parent lui écrit (installe.js) : juste le genre de message, ni prénom ni texte
 AP.previens=async(ad,genre)=>{ if(!AP.peut()||!ad||!/^https:\/\//.test(ad.e||'')||!ad.p||!ad.a||!ad.v||!ad.d) return 0; const j=new Date().toDateString(); if(K.sj!==j){ K.sj=j; K.sn=0; } if(K.sn>=12) return 0; K.sn++; garde();
-  try{ const corps=await AP.ferme(ad,JSON.stringify({k:'syl',g:genre,t:Date.now()})), n=b64u(alea(6)).replace(/[-_]/g,'x'), r=new Promise(ok=>{ poste.set(n,ok); setTimeout(()=>{ if(poste.delete(n)) ok(0); },15000); }); Hote.poste(n,ad.e,JSON.stringify({Authorization:await AP.signe(ad),TTL:'172800',Urgency:'high','Content-Encoding':'aes128gcm','Content-Type':'application/octet-stream'}),b64u(corps)); return await r; }catch(e){ console.warn('prévenir : '+e.message); return 0; } };
+  try{ return await envoie(ad,{k:'syl',g:genre,t:Date.now()},'172800'); }catch(e){ console.warn('prévenir : '+e.message); return 0; } };
 // l'ami qu'on vient d'appeler ouvre son jeu : on l'invite tout de suite, sans rien toucher (une seule fois)
 let attente={}; AP.attendu=id=>Date.now()-(attente[id]||0)<15*60e3; AP.venu=id=>{ delete attente[id]; };
 AP.DIT={ok:'Ça sonne là-bas !',tot:'Attends un peu',trop:'Assez pour aujourd’hui',nuit:'C’est l’heure du dodo',sans:'Son jeu est fermé',rate:'Ça ne passe pas'};
