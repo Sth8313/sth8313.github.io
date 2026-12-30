@@ -14,13 +14,16 @@ const nomDe=E=>{ const n=E&&E.nom||''; if(!n.startsWith('r_')) return n; const m
 J.livrePour=()=>{ const n=nomDe(J.ecran); return PAGES[n]?n:''; }; J.aRegles=n=>!!PAGES[n];
 
 // ---------- la voix : elle lit la page à celles qui ne lisent pas encore ----------
-const V=J.voix=(()=>{ const syn=window.speechSynthesis; let choix=null; const cherche=()=>{ try{ const L=syn.getVoices().filter(v=>/^fr/i.test(v.lang)); choix=L.find(v=>/^fr[-_]FR/i.test(v.lang)&&v.localService)||L.find(v=>/^fr[-_]FR/i.test(v.lang))||L[0]||null; }catch(_){ } }; if(syn){ cherche(); try{ syn.addEventListener('voiceschanged',cherche); }catch(_){ syn.onvoiceschanged=cherche; } }
+// Un téléphone a plusieurs voix « françaises », dont des voix de robot (Eddy, Flo, Reed…) à l'accent bizarre, et la première de la liste en est souvent une : on note chaque voix, et on garde la meilleure
+const ROBOT=/eloquence|^(eddy|flo|grandma|grandpa|grand-mère|grand-père|reed|rocko|sandy|shelley|jacques)\b/i, BELLE=/audrey|aur[ée]lie|marie|thomas|virginie|am[ée]lie|google|hortense|denise|julie/i;
+const noteVoix=v=>{ const n=(v.name||'')+' '+(v.voiceURI||''); if(!/^fr/i.test(v.lang||'')) return -1; if(ROBOT.test(v.name||'')||/eloquence/i.test(n)) return 0; return 1+(/^fr[-_]FR/i.test(v.lang)?8:0)+(BELLE.test(n)?4:0)+(/premium|enhanced|améliorée|natural/i.test(n)?2:0)+(v.localService?1:0); };
+const V=J.voix=(()=>{ const syn=window.speechSynthesis; let choix=null; const cherche=()=>{ try{ const L=syn.getVoices().filter(v=>noteVoix(v)>=0).sort((a,b)=>noteVoix(b)-noteVoix(a)); choix=L[0]||null; }catch(_){ } }; if(syn){ cherche(); try{ syn.addEventListener('voiceschanged',cherche); }catch(_){ syn.onvoiceschanged=cherche; } }
   const appli=()=>!!(window.Hote&&Hote.parle); let fin=0, ouverte=false, tard=0;
   // sur iPhone, la voix ne se laisse réveiller que par un doigt : le toucher qui ouvre le livre l'éveille, sans un bruit
   const eveille=()=>{ if(ouverte||!syn||appli()||!(J.carte&&J.carte.livre)) return; ouverte=true; try{ if(!syn.speaking&&!syn.pending){ const m=new SpeechSynthesisUtterance(' '); m.volume=0; syn.speak(m); } }catch(_){ } }; for(const n of ['touchend','click']) document.addEventListener(n,eveille,{passive:true});
   const voixAppli=()=>{ try{ return !Hote.voix||Hote.voix()!=='non'; }catch(_){ return false; } };
-  return { possible:()=>appli()?voixAppli():!!syn&&(!!choix||(cherche(),!!choix)), active:()=>J.save.voix!==0&&J.save.sons!==0,
-    dit(t){ this.tais(); if(!this.possible()||!this.active()) return; fin=J.t+2+t.length*.085; J.son.baisse(.25); try{ if(appli()) Hote.parle(t); else { const m=new SpeechSynthesisUtterance(t); m.voice=choix; m.lang=choix.lang; m.rate=.92; m.pitch=1.1; m.onend=()=>{ if(m!==this.m) return; fin=0; J.son.baisse(1); }; this.m=m; clearTimeout(tard); tard=setTimeout(()=>{ try{ if(this.m===m) syn.speak(m); }catch(_){ } },70); } }catch(_){ fin=0; J.son.baisse(1); } },
+  return { nom:()=>choix?choix.name:'', possible:()=>appli()?voixAppli():!!syn&&(!!choix||(cherche(),!!choix)), active:()=>J.save.voix!==0&&J.save.sons!==0,
+    dit(t){ this.tais(); if(!this.possible()||!this.active()) return; fin=J.t+2+t.length*.085; J.son.baisse(.25); try{ if(appli()) Hote.parle(t); else { const m=new SpeechSynthesisUtterance(t); if(noteVoix(choix)>0){ m.voice=choix; m.lang=choix.lang; } else m.lang='fr-FR'; m.rate=.95; m.pitch=1; m.onend=()=>{ if(m!==this.m) return; fin=0; J.son.baisse(1); }; this.m=m; clearTimeout(tard); tard=setTimeout(()=>{ try{ if(this.m===m) syn.speak(m); }catch(_){ } },70); } }catch(_){ fin=0; J.son.baisse(1); } },
     tais(){ if(fin) J.son.baisse(1); fin=0; this.m=null; clearTimeout(tard); try{ if(appli()) Hote.parle(''); else if(syn&&(syn.speaking||syn.pending)) syn.cancel(); }catch(_){ } }, veille(){ if(fin&&J.t>fin){ fin=0; J.son.baisse(1); } } }; })();
 
 // ---------- les outils des petites scènes ----------
