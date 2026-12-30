@@ -30,6 +30,9 @@ li{display:grid;grid-template-columns:46px 1fr;align-items:center;gap:14px;paddi
 li b{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#FFC23D;color:#6B1440;font-size:24px}
 li svg{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.25em}
 p{margin:26px 0 0;text-align:center}
+.don{margin:0 0 22px;padding:12px 18px;border-radius:26px;background:#FFF6E0;color:#6B1440;font-size:21px}
+[hidden]{display:none!important}
+.lance{color:#A32857}
 a.autre{display:inline-block;padding:10px 6px;color:#FFE07A}
 .qr{display:block;width:min(260px,70vw);height:auto;margin:30px auto 0;border-radius:22px;background:#FFFFFF}
 @media (min-width:600px){body{background:linear-gradient(#DE4A7C,#FF9C75 420px,#46A565 900px,#0B4A45 1250px) #0B4A45 no-repeat;background-size:100% 1250px}.haut{margin-top:28px;border-radius:40px}}
@@ -40,15 +43,18 @@ a.autre{display:inline-block;padding:10px 6px;color:#FFE07A}
 <main>
 <img class="haut" src="images/haut.jpg" width="1118" height="1976" alt="Le jardin d’Ellana : Caracole l’escargote et sa petite maison">
 <section id="android">
+<p class="don" hidden></p>
 <a class="bouton" href="jardin-ellana.apk" download><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5v20M11 17l9 9 9-9M6 34h28" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Installer le jeu</a>
 <ol>
 <li><b>1</b><span>Appuie sur « Installer le jeu ».</span></li>
 <li><b>2</b><span>Quand le fichier est arrivé, appuie sur « Ouvrir ».</span></li>
 <li><b>3</b><span>Si le téléphone demande, autorise l’installation.</span></li>
+<li id="fini" hidden><b>4</b><span>Reviens ici et appuie sur <a class="lance" href="jeu/">Ouvrir le jeu installé</a></span></li>
 </ol>
 <p><a class="autre" href="jeu/">Jouer sans installer</a></p>
 </section>
 <section id="iphone">
+<p class="don" hidden></p>
 <a class="bouton bleu" href="jeu/"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 7l20 13-20 13z" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg>Ouvrir le jeu</a>
 <ol>
 <li><b>1</b><span>Appuie sur « Ouvrir le jeu ».</span></li>
@@ -57,6 +63,7 @@ a.autre{display:inline-block;padding:10px 6px;color:#FFE07A}
 </ol>
 </section>
 <section id="ordi">
+<p class="don" hidden></p>
 <a class="bouton bleu" href="jeu/"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 7l20 13-20 13z" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg>Jouer ici</a>
 <img class="qr" src="images/qr.png" width="520" height="520" alt="QR code de cette page">
 <p>Scanne ce code avec un téléphone ou une tablette.</p>
@@ -65,7 +72,13 @@ a.autre{display:inline-block;padding:10px 6px;color:#FFE07A}
 <p><a class="autre" href="notice/">Le mode d’emploi, en images</a></p>
 </main>
 <script>
-(function(){ var u=navigator.userAgent, doigts=navigator.maxTouchPoints||0, c=/iPhone|iPad|iPod/.test(u)||/Macintosh/.test(u)&&doigts>1?'iphone':/Android/.test(u)||/Linux|CrOS/.test(u)&&doigts>0?'android':'ordi'; document.body.className=c; })();
+(function(){ var u=navigator.userAgent, doigts=navigator.maxTouchPoints||0, c=/iPhone|iPad|iPod/.test(u)||/Macintosh/.test(u)&&doigts>1?'iphone':/Android/.test(u)||/Linux|CrOS/.test(u)&&doigts>0?'android':'ordi'; document.body.className=c;
+// le QR code dit qui donne le jeu (?de#numéro.prénom) : on l'affiche, et on le passe au jeu. Rien n'est envoyé d'ici.
+var m=/^#([0-9a-f]{12})\.([\w-]{1,80})$/.exec(location.hash); if(!m||!/[?&]de\b/.test(location.search)) return;
+try{ var b=atob(m[2].replace(/-/g,'+').replace(/_/g,'/')), n=decodeURIComponent(b.split('').map(function(z){ return '%'+('0'+z.charCodeAt(0).toString(16)).slice(-2); }).join('')).slice(0,14); }catch(e){ return; }
+if(!n) return; document.querySelectorAll('.don').forEach(function(d){ d.textContent=n+' te donne ce jeu !'; d.hidden=false; });
+var s='jeu/?de'+location.hash; document.querySelectorAll('a[href="jeu/"]').forEach(function(a){ a.href=s; });
+var o=document.querySelector('.lance'); o.href='intent://sth8313.github.io/'+s+'#Intent;scheme=https;package=fr.jardin.ellana;end'; document.getElementById('fini').hidden=false; })();
 </script>
 </body>
 </html>

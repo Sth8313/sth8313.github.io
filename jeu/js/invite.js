@@ -14,7 +14,7 @@ J.lienLu=(txt,q={})=>{ const t=String(txt||'').trim(); let m;
   if((m=/^https:\/\/sth8313\.github\.io\/(?:jeu\/)?\?ami#(\d{12})$/.exec(t))||(m=/^(\d{12})$/.exec(t.replace(/[ .-]/g,'')))) return ajoute(m[1]);
   if(m=/^https?:\/\/[^#]*[?&]ici#([\w-]{20,24})$/.exec(t)){ if(q.ami) return 'C’est le code d’une partie'; J.distance.entre(m[1]); return true; }
   if((m=/^https:\/\/sth8313\.github\.io\/(?:jeu\/)?\?createur#([\w-]{43})$/.exec(t))&&J.createur){ J.createur(m[1]); return true; }
-  if(/^https:\/\/sth8313\.github\.io\/?(?:jeu\/?)?$/.test(t)) return 'Ce code sert à installer le jeu'; return 'Ce n’est pas un code du jeu'; };
+  if(/^https:\/\/sth8313\.github\.io\/?(?:jeu\/?)?(?:\?de#.*)?$/.test(t)) return 'Ce code sert à installer le jeu'; return 'Ce n’est pas un code du jeu'; };
 const DIT={mauvais:'Ce code a une erreur',moi:'C’est ton code à toi !',deja:'Déjà dans la liste',plein:'La liste est pleine'};
 const ajoute=code=>{ if(!AM.moi){ attend=code; J.aller('carte',{vient:'ajout'}); return true; } const r=AM.ajoute(code); if(r!=='ok') return DIT[r]||DIT.mauvais; J.aller('tape',{va:code}); return true; };
 J.scanneAmi=()=>{ if(scan()) J.scanne({titre:'Ajouter un ami',aide:'Montre-moi le QR code de ton ami',lu:t=>J.lienLu(t,{ami:1})}); };
