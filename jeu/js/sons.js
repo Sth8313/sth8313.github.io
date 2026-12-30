@@ -7,7 +7,7 @@ J.son = (()=>{
   function ouvre(){ if(ac) return; const A=window.AudioContext||window.webkitAudioContext; if(!A) return; ac=new A(); sortie=ac.createDynamicsCompressor(); sortie.threshold.value=-14; sortie.ratio.value=5; sortie.connect(ac.destination); busM=ac.createGain(); busS=ac.createGain(); busM.connect(sortie); busS.connect(sortie);
     echo=ac.createDelay(.6); echo.delayTime.value=.23; const fb=ac.createGain(); fb.gain.value=.26; const lp=ac.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=2200; echo.connect(lp); lp.connect(fb); fb.connect(echo); const w=ac.createGain(); w.gain.value=.3; lp.connect(w); w.connect(busM); regle(); }
   function reveille(){ ouvre(); if(ac&&ac.state!=='running') ac.resume().catch(()=>{}); }
-  function regle(){ if(!ac) return; const t=ac.currentTime; busM.gain.setTargetAtTime(J.save&&!J.save.musique?0:1.05,t,.08); busS.gain.setTargetAtTime(J.save&&!J.save.musique?0:1.7,t,.03); }
+  let bas=1; function regle(){ if(!ac) return; const t=ac.currentTime; busM.gain.setTargetAtTime(J.save&&!J.save.musique?0:1.05*bas,t,.08); busS.gain.setTargetAtTime(J.save&&!J.save.musique?0:1.7,t,.03); }
   function veille(v){ if(!ac) return; if(v) ac.suspend().catch(()=>{}); else ac.resume().catch(()=>{}); }
   // une note : type d'onde, volume, attaque, durée
   function note(f,t,d,q={}){ if(!ac) return; const {type='sine',v=.2,a=.005,r=.08,bus=busS,vers=0,vib=0,filtre=0,ech=0}=q; const o=ac.createOscillator(), g=ac.createGain(); o.type=type; f=freq(f); o.frequency.setValueAtTime(f,t); if(vers) o.frequency.exponentialRampToValueAtTime(Math.max(20,vers),t+d); if(vib){ const l=ac.createOscillator(),lg=ac.createGain(); l.frequency.value=vib; lg.gain.value=f*.03; l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t+d+r); }
@@ -60,7 +60,7 @@ J.son = (()=>{
   function musique(nom){ if(mus&&mus.nom===nom) return; const M=MUSIQUES[nom]; if(!M){ mus=null; return; } const lance=()=>{ const t0=ac.currentTime+.12; mus={nom,bpm:M.bpm,vit:1,v:M.voix.map(([ins,t,vol])=>({ins,p:lis(t),vol,i:0,t0}))}; }; if(ac&&ac.state==='running') lance(); else mus={nom,bpm:M.bpm,vit:1,v:[],attend:M}; }
   setInterval(()=>{ if(mus&&mus.attend&&ac&&ac.state==='running'){ const n=mus.nom; mus=null; musique(n); } planifie(); },90);
   const tempo=v=>{ if(mus&&ac){ const t=ac.currentTime, a=60/(mus.bpm*mus.vit), b=60/(mus.bpm*v); for(const w of mus.v) w.t0=t-(t-w.t0)*b/a; mus.vit=v; } };
-  const S={ reveille,regle,veille,musique,tempo,silence:()=>{ mus=null; },
+  const S={ reveille,regle,baisse:v=>{ bas=v; regle(); }, /* la musique se fait petite quand une voix parle */ veille,musique,tempo,silence:()=>{ mus=null; },
     clic:()=>{ if(!ac)return; const t=mt(); note(520,t,.07,{v:.16,vers:760}); }, bulle:()=>{ if(!ac)return; const t=mt(); note(hasard(380,520),t,.09,{v:.2,vers:hasard(800,1100)}); },
     passage:()=>{ if(!ac)return; const t=mt(); bruit(t,.42,{f:500,vers:3600,v:.1,Q:1.4}); }, piece:()=>{ if(!ac)return; const t=mt(), k=pioche([1,1.122,1.26]); note(988*k,t,.08,{v:.1,type:'square',filtre:4200}); note(1319*k,t+.07,.26,{v:.11,type:'square',filtre:4200}); },
     etoile:(n=0)=>{ if(!ac)return; const t=mt(), g=['C5','D5','E5','G5','A5','C6','D6','E6','G6']; note(g[Math.min(n,8)],t,.28,{v:.2,type:'triangle'}); note(freq(g[Math.min(n,8)])*2,t+.03,.2,{v:.07}); },

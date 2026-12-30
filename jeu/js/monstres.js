@@ -346,7 +346,7 @@ J.ecrans.monstres={ sortie:'minijeux', fonds:['mo_ciel'],
   bas(d){ if(!G) return; if(G.an&&G.an.u>.9){ J.son.pop(); G.an.fin(); return; } J.regard.t=-9; const m=G.ms.find(z=>z.et==='sieste'&&dist(z.x,z.y,d.x,d.y)<34); if(m){ m.te=9; J.son.rire(); return; } this.bouge(d); },
   bouge(d){ if(!G||G.etat!=='joue'&&G.etat!=='pret') return; const x=clamp(d.x,24,J.L.w-24); G.dep+=Math.abs(x-G.but); if(Math.abs(x-G.but)>3) G.imm=0; G.but=x; if(G.dep>150&&!J.save.vu.monstres){ J.save.vu.monstres=1; J.sauver(); } },
   haut(){}, clavier(k){ if(!G) return; if(k==='bas'||k==='haut'){ if(G.bp.length) choisit((G.sel+(k==='haut'?1:G.bp.length-1))%G.bp.length); } else if(k==='ok'&&G.an) G.an.fin(); else if(k==='gauche'||k==='droite') G.dep+=60; } };
-J.monstresEtat=()=>G; J.monstresFait=()=>({vague,vagueFinie,finJeu,lache,prend,choisit,nuit,NUITS,tire,ouEst});
+J.monstresEtat=()=>G; J.monstresOutils={ESP,bouille}; J.monstresFait=()=>({vague,vagueFinie,finJeu,lache,prend,choisit,nuit,NUITS,tire,ouEst});
 
 // ---------- la vignette ----------
 J.mini('monstres',{ t:'Les gourmands', o:'vite', cap:[24,34,46], fd:D=>D.lin([[0,'#2A2766'],[.55,'#8A4FA6'],[1,'#F08CAE']]), im:D=>{ const S=n=>J.modeles[n].fn(D), V=(n,et)=>{ const E2=ESP[n]; return E2.y.map(([x,y,r])=>c(x,y,r,'#FFFFFF')+c(x+.6,y+r*.3,r*.62,'#3A1B36')+c(x-r*.2,y+r*.05,r*.24,'#FFFFFF')).join('')+[-1,1].map(s2=>e(s2*E2.j[0],E2.j[1],4,2.700,'#FF6E82',0,o(.6))).join('')+(w=>p(`M${w[0]-w[2]} ${w[1]-2}Q${w[0]} ${w[1]-3.600} ${w[0]+w[2]} ${w[1]-2}Q${w[0]+w[2]*.9} ${w[1]+w[2]*1.200} ${w[0]} ${w[1]+w[2]*1.250}Q${w[0]-w[2]*.9} ${w[1]+w[2]*1.200} ${w[0]-w[2]} ${w[1]-2}Z`,'#7A1838')+e(w[0],w[1]+w[2]*.95,w[2]*.5,w[2]*.3,'#FF7F9A'))(E2.b); };

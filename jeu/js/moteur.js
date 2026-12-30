@@ -149,12 +149,12 @@ const dessineTrans=()=>{ const T=J.trans; if(!T) return; const c=J.x,L=J.L,R=Mat
 // ---------- fenêtres (pause, fin de partie…) ----------
 J.ouvre = F=>{ J.fenetre=F; F.boutons=F.boutons||[]; F.u=0; J.anime(F,{u:1},.38,'dos'); };
 J.ferme = ()=>{ J.fenetre=null; J.pause=false; };
-J.menuPause = ()=>{ if(J.fenetre||J.trans) return; J.pause=true; const L=J.L, F={titre:'Pause',boutons:[],fond:.55}; const B=q=>F.boutons.push(new J.Bouton(q)); const y=L.cy+6;
+J.menuPause = ()=>{ if(J.fenetre||J.trans) return; J.pause=true; const L=J.L, F={titre:'Pause',boutons:[],fond:.55}; const B=q=>F.boutons.push(new J.Bouton(q)); const l0=J.livrePour?J.livrePour():'', H=l0?368:300, y=L.cy+6-(H-300)/2; if(l0) B({x:L.cx,y:y+159,l:226,h:54,ep:7,icone:'i_regles',zi:.92,dxi:-76,texte:'Les règles',dxt:20,taille:24,coul:J.C.bleu,action:()=>J.livre(l0)});
   B({x:L.cx,y:y-34,r:52,icone:'i_jouer',coul:J.C.rose,ep:8,action:()=>J.ferme()}); B({x:L.cx-86,y:y+70,r:34,icone:'i_recommence',coul:J.C.jaune,action:()=>{ const E=J.ecran; J.aller(E.nom,E.p); }}); B({x:L.cx+86,y:y+70,r:34,icone:'i_maisonB',coul:J.C.rose,action:()=>J.aller(J.ecran.p&&J.ecran.p.soir?'balade':J.ecran.sortie||'accueil')});
   const m=new J.Bouton({x:L.cx,y:y+84,r:30,coul:J.C.gris,icone:J.save.musique?'i_son':'i_muet',action:b=>{ J.save.musique=J.save.musique?0:1; b.icone=J.save.musique?'i_son':'i_muet'; J.sauver(); J.son.regle(); }}); F.boutons.push(m);
-  F.dessine=()=>{ const c=J.x; c.save(); c.translate(L.cx,L.cy); c.scale(F.u,F.u); c.translate(-L.cx,-L.cy); J.boite(L.cx-150,L.cy-158,300,300,40,'#FFF6E0',9); J.txt('Pause',L.cx,L.cy-120,30,J.C.prune); for(const b of F.boutons) b.dessine(); c.restore(); }; J.ouvre(F); };
+  F.dessine=()=>{ const c=J.x; c.save(); c.translate(L.cx,L.cy); c.scale(F.u,F.u); c.translate(-L.cx,-L.cy); J.boite(L.cx-150,y-164,300,H,40,'#FFF6E0',9); J.txt('Pause',L.cx,y-126,30,J.C.prune); for(const b of F.boutons) b.dessine(); c.restore(); }; J.ouvre(F); };
 // une carte par-dessus tout, même par-dessus une fenêtre (une amie qui invite) : le jeu s'arrête dessous, et reprend quand elle s'en va
-J.carte=null; J.montre=C=>{ C.boutons=C.boutons||[]; C.u=0; C.dessous=J.pause; J.pause=true; J.carte=C; }; J.cache=()=>{ const C=J.carte; if(C){ J.carte=null; J.pause=C.dessous; } };
+J.carte=null; J.montre=C=>{ C.boutons=C.boutons||[]; C.u=0; C.dessous=J.pause; C.avant=J.carte&&J.carte.sous?J.carte:null; J.pause=true; J.carte=C; }; J.cache=()=>{ const C=J.carte; if(C){ J.carte=C.avant||null; J.pause=C.dessous; } };
 J.btnPause = (x=40,y=46)=>J.bouton({x,y,r:25,icone:'i_pause',ep:5,action:J.menuPause});
 
 // compteur d'étoiles en haut à droite
