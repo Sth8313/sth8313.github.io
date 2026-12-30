@@ -1,24 +1,36 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Comment on joue ?</title><meta name="robots" content="noindex"><link rel="stylesheet" href="police.css"><link rel="stylesheet" href="commun.css"><style>
-body{background:linear-gradient(#E0457F,#FF9E5E 55%,#3FA45B) fixed}
-h1{font-size:40px;text-shadow:0 4px 0 #A32857} header p{color:#fff}
-.grille{display:grid;grid-template-columns:repeat(2,1fr);gap:22px 18px}
-.case{background:var(--creme);border:0;border-radius:30px;box-shadow:0 8px 0 var(--sable);padding:14px 12px 14px;text-align:center;position:relative;font:inherit;color:var(--prune);cursor:pointer;break-inside:avoid}
-.case>b{position:absolute;left:-8px;top:-10px;width:52px;height:52px;border-radius:50%;background:var(--rose);color:#fff;font-size:30px;display:grid;place-items:center;box-shadow:0 5px 0 #A32857;z-index:2}
-.cadre{position:relative;display:block;width:100%;aspect-ratio:1/1.12;overflow:hidden;border-radius:20px;background:#3A1430}
-.cadre img.f{position:absolute;left:0;width:100%;height:auto;display:block}
-.cadre img.doigt{position:absolute;width:30%;filter:drop-shadow(0 4px 5px rgba(42,16,48,.45));animation:tape 1.5s ease-in-out infinite}
-@keyframes tape{0%,100%{transform:none}50%{transform:translate(-7%,-9%) scale(.93)}}
-.case p{font-size:25px;font-weight:700;line-height:1.15;margin-top:11px}
-.case i{position:absolute;right:16px;bottom:14px;width:30px;height:30px;opacity:.75}
-@media (max-width:560px){ .grille{gap:20px 14px} .case{padding:10px 9px 12px;border-radius:24px} .case p{font-size:19px;margin-top:8px} h1{font-size:33px} .case>b{width:42px;height:42px;font-size:24px} .case i{display:none} }
-@media print{ @page{size:A4 landscape;margin:8mm} body{background:#fff} h1{color:var(--rose);text-shadow:none;font-size:27pt} header{padding:0 0 9mm} header p{display:none} main{max-width:none} .grille{gap:7mm 6mm;grid-template-columns:repeat(4,1fr)} .case{box-shadow:none;border:2px solid #E5B98F;padding:2.5mm;border-radius:20px} .cadre{aspect-ratio:1/1.03;border-radius:14px} .case p{font-size:15.5pt;margin-top:2mm} .cadre img.doigt{animation:none;width:27%} .case>b{width:40px;height:40px;font-size:23px} }
+body{background:linear-gradient(#C93272,#6A2C6E 60%,#43205F) fixed}
+h1{font-size:40px;text-shadow:0 4px 0 #7F1D45} header p{color:#fff}
+main{max-width:640px} h2.s{color:#fff;font-size:30px;justify-content:center;margin:34px 0 16px}
+button{font:inherit;color:var(--prune);border:0;cursor:pointer;display:block;width:100%;text-align:center;background:var(--creme);border-radius:30px;box-shadow:0 7px 0 var(--sable);padding:14px;position:relative;break-inside:avoid}
+button:active{transform:translateY(3px)} button.dit{outline:6px solid #FFD15C}
+img{display:block} .im{width:100%;height:auto;border-radius:20px;aspect-ratio:390/292;object-fit:cover}
+.t{font-size:27px;font-weight:700;line-height:1.18;margin-top:12px;display:block} .p{font-size:20px;line-height:1.25;margin-top:4px;display:block;color:var(--texte)}
+.pas>b{position:absolute;left:-6px;top:-12px;width:62px;height:62px;border-radius:50%;background:var(--rose);color:#fff;font-size:36px;display:grid;place-items:center;box-shadow:0 5px 0 #A32857;z-index:2}
+.bas{width:0;height:0;margin:16px auto 14px;border:24px solid transparent;border-top-color:#FFD15C;border-bottom:0}
+.duo{display:grid;grid-template-columns:104px 26px 1fr;gap:10px;align-items:center;margin:0 0 20px} .duo .ic{width:104px;height:auto} .va{width:0;height:0;border:17px solid transparent;border-left-color:var(--rose);border-right:0;margin-left:4px}
+.ic,.aide img{filter:drop-shadow(0 0 1.5px #B5714B)} .aide{display:grid;grid-template-columns:1fr 1fr;gap:18px 14px} .aide img{width:92px;height:auto;margin:0 auto} .aide .t{font-size:22px}
+@media (max-width:420px){ h1{font-size:33px} .duo{grid-template-columns:86px 20px 1fr;gap:8px} .duo .ic{width:86px} .va{border-width:14px;border-right:0} .t{font-size:25px} }
+@media print{ @page{size:A4;margin:10mm} body{background:#fff} main{max-width:none} header{padding:0 0 3mm} h1{color:var(--rose);text-shadow:none;font-size:27pt} header p{display:none} h2.s{color:var(--prune);font-size:19pt;margin:3.5mm 0 3mm} button{box-shadow:none;border:2px solid #E5B98F;padding:2.5mm;border-radius:20px}
+ .pasapas{display:grid;grid-template-columns:1fr 9mm 1fr 9mm 1fr;align-items:center} .bas{border:12px solid transparent;border-left-color:#F2A93B;border-right:0;margin:0 auto} .t{font-size:14.5pt;margin-top:2mm} .p{font-size:11.5pt} .pas>b{width:42px;height:42px;font-size:24px;left:-4px;top:-8px;box-shadow:none}
+ .duos{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm 4mm} .duo{margin:0;grid-template-columns:14mm 3mm 1fr;gap:1.5mm;padding:2mm} .duo .ic{width:14mm} .duo .p{font-size:10.5pt} .va{border-width:7px;border-right:0} .aide{grid-template-columns:repeat(4,1fr);gap:4mm} .aide img{width:14mm} .aide .t{font-size:13pt} }
 </style></head><body><main>
 <header><h1>Comment on joue ?</h1><p>Touche une image : elle te parle.</p></header>
-<div class="boutons"><a href="notice-enfants.pdf">À imprimer (PDF)</a><a href="./">La notice des parents</a></div>
-<div class="grille" id="g"></div>
+<h2 class="s">Pour commencer</h2><div class="pasapas" id="a"></div>
+<h2 class="s">Les boutons</h2><div class="duos" id="b"></div>
+<h2 class="s">Si tu ne sais plus</h2><div class="aide" id="c"></div>
+<div class="boutons" style="margin-top:34px"><a href="notice-enfants.pdf">À imprimer (PDF)</a><a href="./">La notice des parents</a></div>
 </main><script>
-// image, haut de l'image à montrer (en % de sa hauteur), doigt (x, y en % du cadre), phrase écrite, phrase dite
-var C=[['accueil',-100,53,66,'Touche Jouer !','Touche le gros bouton rose pour jouer.'],['route',-58,30,60,'Suis le chemin.','Suis le chemin avec Caracole. À chaque rond, il y a un jeu.'],['pochette',-40,56,62,'Ouvre ta pochette !','Quand tu gagnes, ouvre ta pochette. Il y a un autocollant dedans.'],['album',-32,0,0,'Remplis ton album.','Colle tes autocollants dans ton album. Quand une page est finie, tu reçois un cadeau.'],['jardin',-62,22,64,'Décore ton jardin.','Avec tes étoiles, décore ton jardin. Glisse un objet avec ton doigt.'],['garderobe',-6,64,66,'Habille Caracole.','Habille Caracole avec un chapeau, des lunettes, ou une écharpe.'],['minijeux',-24,52,48,'Choisis un jeu.','Il y a plein de petits jeux. Choisis celui que tu veux.'],['ensemble',-22,50,42,'Joue avec tes amis.','Joue avec tes amis ou ta famille. Demande à un grand pour la première fois.']];
-var g=document.getElementById('g'); C.forEach(function(c,i){ var b=document.createElement('button'); b.className='case'+(i===4?' ':''); b.innerHTML='<b>'+(i+1)+'</b><span class="cadre"><img class="f" alt="" src="img/'+c[0]+'.webp" style="top:'+(c[1]===-100?'auto;bottom:0':c[1]+'%')+'">'+(c[2]?'<img class="doigt" alt="" src="img/doigt.webp" style="left:'+c[2]+'%;top:'+c[3]+'%;animation-delay:'+(-i*.2)+'s">':'')+'</span><p>'+c[4]+'</p>'; b.onclick=function(){ try{ speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(c[5]); u.lang='fr-FR'; u.rate=.92; speechSynthesis.speak(u); }catch(e){} }; g.appendChild(b); });
+var A=[['e_jouer','Touche Jouer.','Touche le gros bouton rose.'],['e_chemin','Touche le rond.','Touche le rond à côté de Caracole. Un jeu commence !'],['e_pochette','Ouvre ta pochette.','Tu as fini le jeu ? Ouvre ta pochette. Il y a un autocollant dedans !']];
+var B=[['b_album','e_album','Album','Colle tes autocollants.'],['b_mini','e_mini','Mini-jeux','Choisis un petit jeu.'],['b_jardin','e_jardin','Jardin','Pose des fleurs et des maisons.'],['b_robe','e_robe','Habits','Habille Caracole.'],['b_ensemble','e_ensemble','Ensemble','Joue à plusieurs, au même endroit.'],['b_amis','e_amis','Amis','Joue avec tes amis, de loin.']];
+var C=[['b_livre','La règle','Touche le petit livre. Il t’explique le jeu.'],['b_pause','La pause','Touche ce bouton pour arrêter un moment.'],['b_retour','Retour','Touche la flèche pour revenir.'],['b_roue','Pour les grands','La roue, c’est pour les parents.']];
+// une vraie voix française, pas une voix de robot
+function voix(){ var L=speechSynthesis.getVoices().filter(function(v){ return /^fr/i.test(v.lang)&&!/eloquence/i.test(v.voiceURI)&&!/^(eddy|flo|grand|reed|rocko|sandy|shelley|jacques)/i.test(v.name); }); return L.filter(function(v){ return /audrey/i.test(v.name); })[0]||L.filter(function(v){ return /^fr[-_]FR/i.test(v.lang); })[0]||L[0]; }
+function parle(b,t){ try{ document.querySelectorAll('.dit').forEach(function(x){ x.classList.remove('dit'); }); b.classList.add('dit'); speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(t), v=voix(); if(v) u.voice=v; u.lang='fr-FR'; u.rate=.92; u.onend=function(){ b.classList.remove('dit'); }; speechSynthesis.speak(u); }catch(e){} setTimeout(function(){ b.classList.remove('dit'); },6000); }
+function met(ou,cl,html,dit){ var b=document.createElement('button'); b.className=cl; b.innerHTML=html; b.onclick=function(){ parle(b,dit); }; ou.appendChild(b); }
+var $=function(i){ return document.getElementById(i); }, im=function(n,c){ return '<img class="'+c+'" alt="" src="img/'+n+'.webp">'; }, tx=function(t,p){ return '<span class="t">'+t+'</span>'+(p?'<span class="p">'+p+'</span>':''); };
+A.forEach(function(z,i){ if(i){ var f=document.createElement('div'); f.className='bas'; $('a').appendChild(f); } met($('a'),'pas','<b>'+(i+1)+'</b>'+im(z[0],'im')+tx(z[1]),z[2]); });
+B.forEach(function(z){ met($('b'),'duo',im(z[0],'ic')+'<span class="va"></span><span>'+im(z[1],'im')+tx(z[2],z[3])+'</span>',z[2]+'. '+z[3]); });
+C.forEach(function(z){ met($('c'),'',im(z[0],'')+tx(z[1]),z[1]+'. '+z[2]); });
 </script></body></html>
