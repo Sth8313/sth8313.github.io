@@ -1,11 +1,11 @@
 'use strict';
 /* L'espace des grands : un code à quatre chiffres (0000 au départ) devant tout ce qui est réservé aux parents, la page des réglages, le QR code pour donner le jeu, et la première ouverture faite par un parent.
-   J.grand(fn) demande le code puis lance fn. Une fois donné, le code reste ouvert deux minutes : un parent ne le retape pas à chaque bouton. */
+   J.grand(fn) demande le code puis lance fn. Il est redemandé à chaque entrée ; seules les pages des grands (réglages, carte, ajouter un ami), déjà ouvertes avec le code, ne le redemandent pas entre elles. */
 (()=>{
-const A=Dess,{f,g,c,e,p,s,o}=A,M=J.modele,AM=J.amies, DEPART='0000', LIBRE=120e3, PAGE='https://sth8313.github.io/', TOUCHE=['#FFFFFF','#E9E0FB','#A996DD'];
-let libre=0, rates=0, patience=0; // libre : jusqu'à quand le code reste donné ; rates : erreurs de suite ; patience : trop d'erreurs, on attend jusque-là
+const A=Dess,{f,g,c,e,p,s,o}=A,M=J.modele,AM=J.amies, DEPART='0000', PAGE='https://sth8313.github.io/', TOUCHE=['#FFFFFF','#E9E0FB','#A996DD'];
+let rates=0, patience=0; // rates : erreurs de suite ; patience : trop d'erreurs, on attend jusque-là
 const code=()=>/^\d{4}$/.test(J.save.code||'')?J.save.code:DEPART;
-J.codeNeuf=()=>code()===DEPART; J.grandFerme=()=>{ libre=0; };
+J.codeNeuf=()=>code()===DEPART; J.grandFerme=()=>{}; const chezGrands=()=>!J.trans&&['grands','carte','ajout','tape'].some(n=>J.ecran&&J.ecran===J.ecrans[n]);
 M('gr_cadenas',84,96,42,52,D=>s('M-18 -10V-20a18 18 0 0 1 36 0V-10','#B9721A',10)+s('M-18 -10V-20a18 18 0 0 1 36 0V-10','#FFD66B',5)+`<rect x="-32" y="-12" width="64" height="50" rx="15" fill="${D.lin([[0,'#FFD66B'],[.6,'#F5B02E'],[1,'#D98A1F']])}"/><rect x="-26" y="-7" width="52" height="13" rx="6.500" fill="#FFF3C0" opacity=".7"/>`+A.vis(0,12,.86,{joie:1}),1.3);
 M('gr_efface',48,48,24,24,()=>p('M-7 -11H12a4 4 0 0 1 4 4V7a4 4 0 0 1 -4 4H-7L-17 0Z','#A32857','stroke="#A32857" stroke-width="3" stroke-linejoin="round"')+s('M-2 -4.500L7 4.500M7 -4.500L-2 4.500','#FFF6E0',3.600),1.6);
 M('gr_cle',48,48,24,24,()=>s('M-3 3L13 -13M8 -8L13 -3M12 -12L16 -8','#A32857',4.600)+c(-7,7,8,'#A32857')+c(-7,7,3.600,'#FFF6E0'),1.6);
@@ -32,10 +32,10 @@ function clavier(q){
 document.addEventListener('keydown',e2=>{ if(!ouvert||J.carte!==ouvert) return; if(/^\d$/.test(e2.key)) ouvert.tape(e2.key); else if(e2.key==='Backspace') ouvert.tape('<'); else if(e2.key==='Escape') ouvert.sors(); });
 
 // ---------- demander le code ----------
-J.grand=(fn,q={})=>{ if(!q.toujours&&Date.now()<libre){ libre=Date.now()+LIBRE; fn(); return; }
-  clavier({titre:q.titre||'Le code des grands',aide:q.aide||'',n:4,code:1,annule:q.annule,apres:fn,fini:t=>{ if(t===code()){ libre=Date.now()+LIBRE; rates=0; return true; } rates++; if(rates%5===0) patience=Date.now()+30e3*Math.min(8,rates/5); return 'Ce n’est pas le bon code'; }}); };
+J.grand=(fn,q={})=>{ if(!q.toujours&&chezGrands()){ fn(); return; }
+  clavier({titre:q.titre||'Le code des grands',aide:q.aide||'',n:4,code:1,annule:q.annule,apres:fn,fini:t=>{ if(t===code()){ rates=0; return true; } rates++; if(rates%5===0) patience=Date.now()+30e3*Math.min(8,rates/5); return 'Ce n’est pas le bon code'; }}); };
 // deux fois le même code neuf, puis il est gardé
-const choixCode=(apres,annule)=>({titre:'Choisis un nouveau code',aide:'Quatre chiffres faciles à retenir',n:4,montre:1,annule,fini:t1=>t1===DEPART?'Trop facile : 0000 est le code de départ':{titre:'Encore une fois',aide:'Le même code',n:4,montre:1,annule,apres,fini:t2=>{ if(t2!==t1) return 'Ce n’est pas le même'; J.save.code=t2; J.sauver(); libre=Date.now()+LIBRE; rates=0; J.son.bravo(); return true; }}});
+const choixCode=(apres,annule)=>({titre:'Choisis un nouveau code',aide:'Quatre chiffres faciles à retenir',n:4,montre:1,annule,fini:t1=>t1===DEPART?'Trop facile : 0000 est le code de départ':{titre:'Encore une fois',aide:'Le même code',n:4,montre:1,annule,apres,fini:t2=>{ if(t2!==t1) return 'Ce n’est pas le même'; J.save.code=t2; J.sauver(); rates=0; J.son.bravo(); return true; }}});
 J.changeCode=(apres=()=>{},annule)=>clavier(choixCode(apres,annule));
 // un calcul que seul un grand sait faire : à la première ouverture, et si le code est oublié
 const calcul=()=>{ const a=entier(12,19),b=entier(6,9); return [a,b,String(a*b)]; };
@@ -116,5 +116,5 @@ J.ecrans.bienvenue={ sortie:'accueil', fonds:['bienvenue'], sprites:()=>[...J.co
     if(P.id==='code'){ B({x:L.cx,y:y0+P.h-96,l:236,h:54,ep:7,texte:'Choisir le code',taille:22,coul:J.C.rose,bat:true,action:()=>J.changeCode(fini)}); B({x:L.cx,y:y0+P.h-34,l:190,h:40,ep:5,texte:'Garder 0000',taille:18,coul:J.C.gris,ct:J.C.prune,action:fini}); } },
   dessine(){ const L=J.L,q=J.x,t=J.t,P=PAGES[V.n],y0=this.y0; J.poseFond('bienvenue'); [[.2,.1,.6,.6],[.8,.06,.5,.7]].forEach(([x,y,k,a],i)=>J.sp('nuage',((x*L.w+t*(5+i*2)+80)%(L.w+160))-80,y*L.h,k,0,false,a)); const kC=clamp((L.h-58-(V.fin?0:y0+P.h+44+(P.id==='sylvain'?44:0)))/232,.62,1.02); J.caracole(L.cx-30,L.h-58,kC,{humeur:'joie',sy:1+Math.abs(Math.sin(t*3))*.02,regard:V.fin?null:[2,-5]}); if(AM&&AM.moi) J.ami(AM.moi.animal,L.cx-30+158*kC,L.h-50,.8*kC,{joie:true,saut:Math.abs(Math.sin(t*3.4))*9});
     if(V.fin) return; q.save(); q.translate(L.cx,y0+P.h/2); q.scale(V.u,V.u); q.translate(-L.cx,-(y0+P.h/2)); J.boite(L.cx-166,y0,332,P.h,42,'#FFF6E0',10); if(P.id==='appel') J.sp('i_cloche',L.cx,y0,1.7,Math.sin(t*9)*.16*(Math.sin(t*2)>0?1:0)); else J.sp('gr_cadenas',L.cx,y0-4,.9,Math.sin(t*2)*.05); J.txt(P.t,L.cx,y0+(P.id==='qui'?56:66),26,J.C.prune,{max:300}); (typeof P.l==='function'?P.l():P.l).forEach((v,i)=>P.id==='sylvain'||P.id==='google'?dit(v,L.cx,y0+98+i*25):J.txt(v,L.cx,y0+100+i*26,18,'#A8607E',{max:300})); if(P.id==='qui'){ const dx=Math.sin(t*50)*7*(V.sec||0); if(dx) J.boite(L.cx-138+dx,y0+70,276,68,34,'#FFC3D5',0); J.txt(J.save.age>12?'Un grand':J.age()+' ans',L.cx,y0+193,27,J.C.prune); } q.restore(); const N=PAGES.filter((p2,i)=>i===V.n||!p2.si||p2.si()); N.forEach((p2,i)=>J.rond(L.cx+(i-(N.length-1)/2)*20,y0+P.h+26,p2===P?7:5,p2===P?'#FFF6E0':'rgba(255,246,224,.55)')); } };
-J.grandsEtat=()=>({clavier:ouvert,code:code(),libre,V});
+J.grandsEtat=()=>({clavier:ouvert,code:code(),V});
 })();
