@@ -34,7 +34,7 @@ AP.signe=async ad=>{ const pub=deB(ad.v), cle=await crypto.subtle.importKey('jwk
 
 // ---------- appeler ----------
 const poste=new Map(); window.addEventListener('ellana-poste',e=>{ const d=e.detail; if(d&&poste.has(d.n)){ poste.get(d.n)(d.c); poste.delete(d.n); } });
-// l'application envoie elle-même ; la page web (iPhone) passe par le relais (dépôt relais-ellana, chez Cloudflare) : il porte l'enveloppe fermée sans pouvoir la lire
+// l'application envoie elle-même ; la page web (iPhone) passe par le relais : il porte l'enveloppe fermée sans pouvoir la lire
 const RELAIS='https://relais-ellana.syl-thom.workers.dev/', PAGE='https://sth8313.github.io'; AP.relais=()=>!H&&(location.origin===PAGE||!!window.RELAIS_ESSAI);
 AP.peut=()=>!!(H?H.poste:AP.relais());
 // rend la réponse d'Apple ou de Google (201 : reçu), 0 si rien n'est parti
