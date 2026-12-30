@@ -49,6 +49,7 @@ J.motPourTous=()=>{ const A=J.tous(); montre('tous','À toutes les familles',p('
     p(A.d?'Les familles peuvent donner le jeu avec leur QR code.':'Le QR code « Donner le jeu » est caché dans tous les jeux.'),b(A.d?'Arrêter de donner le jeu':'Permettre de donner le jeu',()=>{ J.disATous({donner:!A.d}); J.motPourTous(); },A.d?'':'b2'),b('Retour',J.courrier,'b3')); };
 // une ligne de la liste des installations
 J.pageFamille=z=>{ const retour=()=>{ ferme(); J.installations(); }; montre('famille',z.nom,p((z.de?z.de.n?'Donné par '+z.de.n+'. ':'Le donneur a changé d’avis. ':'')+z.quoi[0].toUpperCase()+z.quoi.slice(1)+', '+quand(z.t)+'.'),suite(z),z.p&&b('Écrire à cette famille',()=>repond(z,()=>J.pageFamille(z)),'b2'),b('Effacer cette ligne',()=>montre('oter','Effacer '+z.nom+' ?',p('Son jeu continue de marcher. La ligne ne reviendra pas.'),b('Oui, effacer',()=>{ J.effaceLigne(z); retour(); }),b('Non',()=>J.pageFamille(z),'b3'))),b('Retour',retour,'b3')); };
+J.pageNon=n=>{ const retour=()=>{ ferme(); J.installations(); }; montre('non',n>1?n+' « non »':'1 « non »',p('On ne sait pas qui a dit non, ni quand. Tu peux remettre ce compte à zéro.'),b('Remettre à zéro',()=>{ J.effaceNon(); retour(); }),b('Retour',retour,'b3')); };
 // du nouveau pendant qu'une page est ouverte : elle se refait, sauf si on est en train d'écrire
 J.boiteChange=()=>{ const f=page&&{parle:J.parleSylvain,boite:J.boiteParents,courrier:J.courrier}[page.nom]; if(f) f(); };
 let vues=''; // une demande d'effacer revient à chaque ouverture du jeu, tant qu'elle n'est pas faite
