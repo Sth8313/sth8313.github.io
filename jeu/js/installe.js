@@ -15,7 +15,7 @@ let moi=null; // la clé de Sylvain, sur son appareil à lui seulement
 // ---------- celui qui donne : son prénom dans l'adresse ----------
 const PAGE='https://sth8313.github.io/', RE=/^([0-9a-f]{12})\.([\w-]{1,80})$/, propre=n=>String(n||'').replace(/[^\p{L}\p{M}\p{N} '’.-]/gu,'').trim().slice(0,14);
 const lisDon=h=>{ const m=RE.exec(String(h||'').replace(/^#/,'')); if(!m) return null; try{ const n=propre(new TextDecoder().decode(deB(m[2]))); return n?{g:m[1],n}:null; }catch(_){ return null; } };
-J.donOK=()=>!!(moi||J.save.don&&J.save.don.oui); J.donOui=()=>{ J.save.don={g:hexa(alea(6)),oui:Date.now()}; J.sauver(); };
+J.donOK=()=>!!(moi||(J.save.don&&J.save.don.oui&&J.annonceOui&&J.annonceOui())); J.donOui=()=>{ if(!J.save.don) J.save.don={g:hexa(alea(6)),oui:Date.now()}; else J.save.don.oui=J.save.don.oui||Date.now(); J.sauver(); };
 J.lienDon=()=>{ if(!J.donOK()||J.plusDonner&&J.plusDonner()) return ''; if(!J.save.don) J.donOui(); return PAGE+'?de#'+J.save.don.g+'.'+b64u(te.encode(propre(J.prenom())||'?')); };
 // ---------- celui qui reçoit : de qui vient ce jeu ? ----------
 let don=null; const retiens=d=>{ if(!d) return; don=d; if(J.save&&!(J.save.annonce&&J.save.annonce.oui)){ J.save.recuDe=d; J.sauver(); } };
