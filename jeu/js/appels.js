@@ -23,9 +23,14 @@ AM.monAdresse=()=>etat.actif&&etat.adresse?{...etat.adresse,...heures()}:null; /
 const AP=J.appels={ possible:()=>!!etat.possible, actif:()=>!!etat.actif&&!!etat.permis, etat:()=>etat };
 // iPhone : les notifications n'existent que pour un jeu posé sur l'écran d'accueil
 AP.aPoser=()=>!H&&/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone;
-AP.active=async oui=>{ if(H){ Hote.avisActive(!!oui); return; } if(!web()) return; if(!oui){ K.actif=0; delete K.v; delete K.d; garde(); try{ const r=await navigator.serviceWorker.ready, u=await r.pushManager.getSubscription(); if(u) await u.unsubscribe(); }catch(_){ } return relis(); }
+AP.active=async oui=>{ if(H){ Hote.avisActive(!!oui); setTimeout(relis,400); return; } if(!web()) return; if(!oui){ K.actif=0; delete K.v; delete K.d; garde(); try{ const r=await navigator.serviceWorker.ready, u=await r.pushManager.getSubscription(); if(u) await u.unsubscribe(); }catch(_){ } return relis(); }
   try{ const demande=Notification.requestPermission(); if(await demande!=='granted') return relis(); const k=await crypto.subtle.generateKey(S,true,['sign']), pub=new Uint8Array(await crypto.subtle.exportKey('raw',k.publicKey)), r=await navigator.serviceWorker.ready, vieux=await r.pushManager.getSubscription(); if(vieux) await vieux.unsubscribe(); await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pub}); K.v=b64u(pub); K.d=(await crypto.subtle.exportKey('jwk',k.privateKey)).d; K.actif=1; garde(); }catch(e){ console.warn('avis : '+e.message); } return relis(); };
 
+// Google n'a pas donné d'adresse (pas de réseau au moment du oui…) : le bouton restait vert et personne ne pouvait appeler. On redemande, sans changer les clés
+let essais=0; const insiste=async()=>{ await relis(); if(H&&etat.actif&&etat.permis&&!etat.adresse&&essais<12){ essais++; try{ Hote.avisActive(true); }catch(_){ } } else if(web()&&etat.actif&&!etat.adresse&&essais<2){ essais++; AP.active(true); } }; setTimeout(insiste,6000); setInterval(insiste,45000); AP.insiste=insiste;
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'){ essais=0; setTimeout(insiste,3000); } });
+// l'adresse ne vaut plus rien (un ami l'a essayée) : une neuve, au plus une fois par jour
+AP.refait=async()=>{ const j=new Date().toDateString(); if(K.neuf===j||!etat.actif||!etat.permis) return; K.neuf=j; garde(); if(H){ Hote.avisActive(false); setTimeout(()=>Hote.avisActive(true),1500); } else { await AP.active(false); await AP.active(true); } };
 // ---------- fermer un message pour lui seul (RFC 8291), et signer l'enveloppe (RFC 8292) ----------
 const derive=async(sel,matiere,info,n)=>new Uint8Array(await crypto.subtle.deriveBits({name:'HKDF',hash:'SHA-256',salt:sel,info},await crypto.subtle.importKey('raw',matiere,'HKDF',false,['deriveBits']),n*8));
 AP.ferme=async(ad,texte)=>{ const k=await crypto.subtle.generateKey(E,true,['deriveBits']), moi=new Uint8Array(await crypto.subtle.exportKey('raw',k.publicKey)), lui=deB(ad.p), commun=await crypto.subtle.deriveBits({name:'ECDH',public:await crypto.subtle.importKey('raw',lui,E,false,[])},k.privateKey,256), sel=alea(16);
@@ -54,5 +59,5 @@ let attente={}; AP.attendu=id=>Date.now()-(attente[id]||0)<15*60e3; AP.venu=id=>
 AP.DIT={ok:'Ça sonne là-bas !',tot:'Attends un peu',trop:'Assez pour aujourd’hui',nuit:'C’est l’heure du dodo',sans:'Son jeu est fermé',rate:'Ça ne passe pas'};
 
 // ---------- la ligne chez les grands ----------
-(J.lignesGrands=J.lignesGrands||[]).push({si:()=>AP.possible(),fait:()=>AP.aPoser()?{t:'Prévenir d’un appel',s2:'D’abord, pose le jeu sur l’écran d’accueil',ic:'i_cloche',go:()=>J.son.non()}:{t:'Prévenir d’un appel',s2:etat.actif&&!etat.permis?'Bloqué dans les réglages du téléphone':'Quand un ami veut jouer, jeu fermé',ic:'i_cloche',oui:()=>AP.actif(),go:()=>{ AP.active(!AP.actif()); J.son.tic(); }},ic:'i_cloche'});
+(J.lignesGrands=J.lignesGrands||[]).push({si:()=>AP.possible(),fait:()=>AP.aPoser()?{t:'Prévenir d’un appel',s2:'D’abord, pose le jeu sur l’écran d’accueil',ic:'i_cloche',go:()=>J.son.non()}:{t:'Prévenir d’un appel',s2:etat.actif&&!etat.permis?'Bloqué dans les réglages du téléphone':H&&etat.actif&&!etat.adresse?'En attente de Google…':'Quand un ami veut jouer, jeu fermé',ic:'i_cloche',oui:()=>AP.actif(),go:()=>{ AP.active(!AP.actif()); J.son.tic(); }},ic:'i_cloche'});
 })();

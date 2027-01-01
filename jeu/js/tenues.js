@@ -320,7 +320,7 @@ const retire=()=>{ const a=J.save.avant||{}; for(const k in E.pays.pays1.porte){
 let mises=[]; J.majTenue=()=>{ if(!J.save) return; garde(); const t=porte(); for(const n of mises){ const i=J.communs.indexOf(n); if(i>=0) J.communs.splice(i,1); } mises=[...new Set([...J.spritesTenue(t),J.maison(J.save.maison),J.maison(J.maMaison())])].filter(n=>J.modeles[n]&&!J.communs.includes(n)); J.communs.push(...mises); J.tenuesAutres(); };
 // à plusieurs, chacun son écran : la tenue des autres arrive en court, on ne garde que ce qu'on connaît ; la coquille garde la couleur de la place
 const CLES=['toit','guir','tete','yeux','cou','ami','fumee'], chezLui=(i,z)=>({toit:z.toit||J.JOUEURS[i].toit,coq:J.JOUEURS[i].coq,guir:z.guir||0}); let mises2=[];
-J.tenueCourte=()=>{ const z=porte(), r={}; for(const k of CLES) if(z[k]) r[k]=z[k]; return r; };
+J.tenueCourte=()=>{ if(!J.save) return {}; const z=porte(), r={}; for(const k of CLES) if(z[k]) r[k]=z[k]; return r; };
 J.tenueLue=o=>{ if(!o||typeof o!=='object') return null; const r={}; for(const k of CLES){ const v=o[k]; if(k==='guir'){ r.guir=+v?1:0; continue; } if(typeof v!=='string') continue; if(E[k]&&Object.prototype.hasOwnProperty.call(E[k],v)||k==='toit'&&J.JOUEURS.some(j=>j.toit===v)) r[k]=v; } return r; };
 J.tenuesAutres=()=>{ const R=J.reseau; for(const n of mises2){ const i=J.communs.indexOf(n); if(i>=0) J.communs.splice(i,1); } mises2=[]; if(!R||!R.role||!R.places) return; const L=[];
   R.places.forEach((q,i)=>{ if(i===R.moi||!q.la||!q.te){ q.tenue=null; return; } const l=[...J.spritesTenue(q.te),J.maison(chezLui(i,q.te))].filter(n=>J.modeles[n]), te=q.te; L.push(...l); if(!q.tenue||q.tenue.te!==te) q.tenue=null; J.charger(l).then(()=>{ if(q.te===te) q.tenue={te,m:chezLui(i,te)}; }); });

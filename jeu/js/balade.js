@@ -205,7 +205,7 @@ async function monde(){ if(J.fenetre||J.trans||!V||V.scene||!J.dessinMonde) retu
     let tot=0; for(let i=0;i<NP;i++) tot+=etoilesPays(i,r); for(const a of r.a) for(const n of a) tot+=+n||0; const lt=J.largeur(String(tot),26)+66; J.boite(L.cx-lt/2,26,lt,44,22,'#FFF6E0',5); J.sp('etoile0',L.cx-lt/2+25,47,.42); J.txt(String(tot),L.cx-lt/2+46,49,26,J.C.prune,{al:'left'}); for(const b of F.boutons) b.dessine(); q.restore(); }; }
 
 // ---------- le voyage d'un pays au suivant : quelques secondes, un toucher suffit pour arriver ----------
-J.ecrans.voyage={ fonds:['voyage'], sortie:'balade', sprites:pa=>[...J.communs,'ruban','nuage',J.maison(J.save.maison),...(J.VOYAGES?J.VOYAGES[pa.de].sprites||[]:[])], charger:pa=>J.VOYAGES?J.fond('voyage',(D,w,h)=>J.VOYAGES[pa.de].fond(D,w,h),J.L.w,Math.round(J.L.h*1.9),pa.de):null, placer(){ J.boutons=[]; },
+J.ecrans.voyage={ fonds:['voyage'], sortie:'balade', sprites:pa=>[...J.communs,'ruban','nuage',J.maison(J.save.maison),...(J.VOYAGES?J.VOYAGES[pa.de]?.sprites||[]:[])], charger:pa=>J.VOYAGES?J.fond('voyage',(D,w,h)=>J.VOYAGES[pa.de]?.fond(D,w,h),J.L.w,Math.round(J.L.h*1.9),pa.de):null, placer(){ J.boutons=[]; },
   entrer(pa){ const r=route(); if(r.p>=TOT) nouveauTour(); this.de=ent(pa.de,0,NP-1); this.a=(this.de+1)%NP; this.t=0; this.fini=0; this.placer(); J.son.musique('glissade'); J.son.vent(); },
   part(){ if(this.fini||J.trans) return; this.fini=1; J.aller('balade',{pays:this.a}); },
   maj(dt){ this.t+=dt; if(this.t>7.4) this.part(); }, bas(){ if(this.t>.5) this.part(); },

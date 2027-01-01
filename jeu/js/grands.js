@@ -101,7 +101,7 @@ const PAGES=[ {id:'poser',h:330,t:'Pose-le sur l’écran d’accueil',l:['Dans 
   {id:'appel',h:316,t:'Quand un ami appelle',l:['Prévenir sur cet appareil,','même quand le jeu est fermé ?','Jamais la nuit, et pas trop souvent.'],si:()=>J.appels&&J.appels.possible()&&!J.appels.aPoser()&&!J.appels.actif()},
   {id:'sylvain',h:443,t:'Le dire à Sylvain ?',l:QUOI,si:()=>!!J.annonce&&!(J.estCreateur&&J.estCreateur())&&!J.save.annonce},
   {id:'google',h:414,t:'Autoriser cet Android',l:['Bientôt, Google demandera une','autorisation pour chaque Android.','*Sans elle, cet appareil risque de ne','*plus recevoir les mises à jour.','Sylvain reçoit la demande, sans','prénom si vous avez dit non.','Son lien arrivera dans le jeu.'],si:()=>!!J.ggPossible&&J.ggPossible()&&!J.ggDemande()},
-  {id:'code',h:300,t:'Le code des grands',l:['Il protège les réglages','et la liste des amis.','Au départ, c’est 0000.']} ];
+  {id:'code',h:300,t:'Le code des grands',l:['Il protège les réglages','et la liste des amis.','Votre enfant ne doit pas le connaître.']} ];
 const suite=()=>{ let n=V.n+1; while(PAGES[n].si&&!PAGES[n].si()) n++; pas(n); };
 J.ecrans.bienvenue={ sortie:'accueil', fonds:['bienvenue'], sprites:()=>[...J.communs,...IMG,'paq','i_qr','nuage',...(J.modeles.i_cloche?['i_cloche']:[]),J.maison(J.save.maison),...(AM&&AM.moi?['ami_'+AM.moi.animal,'ami_'+AM.moi.animal+'_j','ami_'+AM.moi.animal+'_c']:[])], charger:()=>J.fond('bienvenue',fondB),
   entrer(q){ V={n:q.n?PAGES.findIndex(z=>z.id==='qui'):PAGES[0].si()?0:1,u:0,fin:0}; if(!J.save.age) J.save.age=6; J.anime(V,{u:1},.5,'dos'); this.placer(); J.son.musique('jardin'); },

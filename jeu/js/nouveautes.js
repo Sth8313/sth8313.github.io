@@ -11,12 +11,12 @@ const PAGES=()=>[
     ['i_mini',.8,'On vote ensemble','Pour choisir le prochain jeu'],
     ['go_surprise',.8,'La surprise des habits','Cinq fois par jour'],
     ['i_ranger',.82,'Tout ranger au jardin','Et retrouver ses étoiles']]},
-  { t:'Pour tes parents', dit:'Cette page est pour tes parents. Va leur montrer !', l:[
+  { t:'Pour tes parents', dit:'Cette page est pour tes parents. Cette mise à jour renforce la sécurité, pour protéger les enfants qui jouent. Va la leur montrer !', l:[
+    ['gr_cadenas',.5,'Plus de sécurité','Pour protéger les enfants qui jouent'],
     ['i_partage',.8,'Parler avec Sylvain','Question, problème ou idée'],
-    ['gr_cadenas',.5,'Le code à chaque fois','Pour les réglages et les amis'],
+    ['i_coche',.8,'Tu choisis les amis','« Connais-tu ce joueur ? » avant d’ajouter'],
     V()&&V().liste().length>1?['i_voix',.8,'Choisir la voix','Dans les réglages']:null,
-    J.appels&&J.appels.possible()?['i_cloche',.8,'Appeler un ami','Les iPhone aussi, maintenant']:null,
-    ['no_livre',.56,'Le mode d’emploi','Refait, dans les réglages']].filter(Boolean)}];
+    J.appels&&J.appels.possible()?['i_cloche',.8,'Appeler un ami','Les iPhone aussi, maintenant']:null].filter(Boolean)}];
 const IMG7=['i_regles','i_voix','i_voix0','i_mini','go_surprise','i_ranger','i_partage','gr_cadenas','i_cloche','no_livre','nv_cadeau','i_gauche','i_droite'];
 J.quoiDeNeuf=async()=>{ await J.charger(IMG7); if(J.fenetre||J.trans||J.carte) return; const P=PAGES(), F={boutons:[],fond:.6,parts:true,neuf:1,i:0,dx:0,t:0}; let L=null,k=1,H=0;
   const fin=()=>{ if(V()) V().tais(); J.save.nouv=N7; J.sauver(); J.ferme(); }, lit=()=>{ const v=V(); if(v&&v.possible()) v.dit(P[F.i].dit); }, va=v=>{ F.i=v; F.dx=v?1:-1; F.t=0; J.son.carte(); pose(); lit(); };
