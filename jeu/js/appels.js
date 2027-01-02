@@ -59,5 +59,5 @@ let attente={}; AP.attendu=id=>Date.now()-(attente[id]||0)<15*60e3; AP.venu=id=>
 AP.DIT={ok:'Ça sonne là-bas !',tot:'Attends un peu',trop:'Assez pour aujourd’hui',nuit:'C’est l’heure du dodo',sans:'Son jeu est fermé',rate:'Ça ne passe pas'};
 
 // ---------- la ligne chez les grands ----------
-(J.lignesGrands=J.lignesGrands||[]).push({si:()=>AP.possible(),fait:()=>AP.aPoser()?{t:'Prévenir d’un appel',s2:'D’abord, pose le jeu sur l’écran d’accueil',ic:'i_cloche',go:()=>J.son.non()}:{t:'Prévenir d’un appel',s2:etat.actif&&!etat.permis?'Bloqué dans les réglages du téléphone':H&&etat.actif&&!etat.adresse?'En attente de Google…':'Quand un ami veut jouer, jeu fermé',ic:'i_cloche',oui:()=>AP.actif(),go:()=>{ AP.active(!AP.actif()); J.son.tic(); }},ic:'i_cloche'});
+(J.lignesGrands=J.lignesGrands||[]).push({si:()=>AP.possible(),fait:()=>AP.aPoser()?{t:'Prévenir d’un appel',s2:'D’abord, pose le jeu sur l’écran d’accueil',ic:'i_cloche',go:()=>J.son.non()}:{t:'Prévenir d’un appel',s2:etat.actif&&!etat.permis?'Bloqué dans les réglages du téléphone':H&&etat.actif&&!etat.adresse?(etat.erreur?'Google dit : '+etat.erreur:'En attente de Google…'):'Quand un ami veut jouer, jeu fermé',ic:'i_cloche',oui:()=>AP.actif(),go:()=>{ AP.active(!AP.actif()); J.son.tic(); }},ic:'i_cloche'});
 })();
